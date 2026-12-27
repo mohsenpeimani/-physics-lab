@@ -1793,6 +1793,61 @@ function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;M+=dt*1.2
 requestAnimationFrame(frame);
 CATS.push(['اخترفیزیک و کیهان‌شناسی',KEYS]);
 })();
+(function(){
+var KEYS=['pgy','pos','pdb','ptk'],NAMES=['چرخش ذرهٔ باردار در میدان مغناطیسی','نوسان پلاسما','طول دِبای','محصورسازی در توکامک'];
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var CTL={pgy:'<div class="row"><label for="pgyp">ذره</label><select id="pgyp"><option value="e">الکترون</option><option value="p">پروتون</option></select></div>'+rg('pgyb','میدان مغناطیسی B (T)',0.1,5,0.1,1)+rg('pgyv','سرعت عمود (km/s)',100,10000,100,1000),
+pos:rg('posn','توان چگالی: n = 10ˣ (m⁻³)',10,30,1,18),
+pdb:rg('pdbn','توان چگالی: n = 10ˣ (m⁻³)',6,26,1,18)+rg('pdbt','دمای الکترون (eV)',0.1,100,0.1,2),
+ptk:rg('ptkb','میدان مغناطیسی B (T)',1,12,0.5,5)+rg('ptkt','دما (keV)',1,30,1,10)+rg('ptkn','چگالی (×10²⁰ m⁻³)',0.2,3,0.1,1)+rg('ptke','زمان محصورسازی انرژی (s)',0.1,6,0.1,1)};
+var OUT={pgy:['شعاع لارمور','بسامد سیکلوترون','دورهٔ چرخش'],pos:['بسامد پلاسما','دورهٔ نوسان','طول موج قطع'],pdb:['طول دِبای','ذرات در کرهٔ دِبای','وضعیت'],ptk:['حاصل‌ضرب سه‌گانه','نسبت فشار β','نسبت به هدف اشتعال']};
+var HINT={pgy:'الکترون و پروتون در جهت‌های مخالف می‌چرخند؛ میدان عمود بر صفحه است.',pos:'الکترون‌ها حول یون‌های تقریباً ساکن نوسان می‌کنند (نمایش آهسته).',pdb:'ابر الکترون‌ها اثر بار مثبت را در فاصلهٔ دِبای می‌پوشاند.',ptk:'ذره در مسیر مارپیچ درون چنبره می‌ماند (نمایش نمادین).'};
+var TXT={pgy:['حرکت دایره‌ای یک ذرهٔ باردار در میدان یکنواخت بررسی می‌شود.','آشنایی با نیروی لورنتس و پایهٔ محصورسازی مغناطیسی.','سیکلوترون، طیف‌سنج جرمی و شتاب‌دهنده‌ها.','r = mv/(|q|B) و f = |q|B/(2πm)'],
+pos:['بسامد طبیعی نوسان الکترون‌های پلاسما محاسبه می‌شود.','درک رفتار جمعی پلاسما.','ارتباط رادیویی از راه یون‌سپهر و سنجش چگالی پلاسما.','ωp = √(n e²/(ε₀ mₑ)) و f = ωp/2π؛ موج با بسامد کمتر از f از پلاسما بازمی‌تابد'],
+pdb:['فاصله‌ای که در آن پلاسما میدان یک بار را می‌پوشاند محاسبه می‌شود.','آشنایی با پوشش دِبای و شرط پلاسما بودن.','طراحی کاوشگر لانگمیر و فرایندهای پلاسمایی ساخت تراشه.','λD = √(ε₀ kTe/(n e²)) و ND = (4π/3) n λD³'],
+ptk:['شرایط لازم برای همجوشی دوتریم–تریتیم بررسی می‌شود.','درک معیار لاوسون و نسبت فشار پلاسما به فشار مغناطیسی.','نیروگاه همجوشی و توکامک‌هایی مانند ITER.','nTτ با هدف تقریبی ۳×۱۰²¹ keV·s/m³ و β = 2nkT/(B²/2μ₀)؛ مدل ساده با دمای برابر یون و الکترون']};
+var T=0,E0=8.854e-12,QE=1.602e-19,ME=9.109e-31;
+function v(id){return +$(id).value}
+function si(x,u){var p=[[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']],i=0;while(i<p.length-1&&x<p[i][0])i++;return fa(x/p[i][0],2)+' '+p[i][1]+u}
+function calc(k){
+ if(k==='pgy'){var el=$('pgyp').value==='e',m=el?ME:1.6726e-27,B=v('pgyb'),u=v('pgyv')*1000,r=m*u/(QE*B),f=QE*B/(2*Math.PI*m);return{el:el,B:B,u:v('pgyv'),in:[['ذره',el?'الکترون':'پروتون'],['B',fa(B,1)+' T'],['سرعت',fa(u/1000,0)+' km/s']],out:[si(r,'m'),si(f,'Hz'),si(1/f,'s')]}}
+ if(k==='pos'){var x=v('posn'),f2=Math.sqrt(Math.pow(10,x)*QE*QE/(E0*ME))/(2*Math.PI);return{x:x,in:[['چگالی','10^'+x+' m⁻³']],out:[si(f2,'Hz'),si(1/f2,'s'),si(2.998e8/f2,'m')]}}
+ if(k==='pdb'){var y=v('pdbn'),n=Math.pow(10,y),t=v('pdbt'),l=Math.sqrt(E0*t/(n*QE)),N=4/3*Math.PI*n*l*l*l;return{l:l,in:[['چگالی','10^'+y+' m⁻³'],['دما',fa(t,1)+' eV']],out:[si(l,'m'),N<1e6?fa(N,N<10?2:0):N.toExponential(1),N>10?'پلاسمای ایده‌آل':'جفت‌شدگی قوی']}}
+ var B2=v('ptkb'),Tk=v('ptkt'),nn=v('ptkn'),tau=v('ptke'),tp=nn*Tk*tau,beta=2*nn*1e20*Tk*1000*QE/(B2*B2/(2*4e-7*Math.PI));
+ return{ok:tp>=30&&beta<0.05,beta:beta,B:B2,in:[['B',fa(B2,1)+' T'],['دما',fa(Tk,0)+' keV'],['چگالی',fa(nn,1)+'×10²⁰'],['τ',fa(tau,1)+' s']],out:[fa(tp,1)+'×۱۰²⁰ keV·s/m³',fa(beta*100,2)+'٪'+(beta>0.05?' (ناپایدار)':''),fa(tp/30*100,0)+'٪']}
+}
+var nav=document.querySelector('.tabs'),sel=$('labsel'),anchor=$('lab-ahb');
+KEYS.forEach(function(k,i){
+ var s=document.createElement('section');s.className='lab';s.id='lab-'+k;s.hidden=true;
+ s.innerHTML='<div class="stage"><canvas id="'+k+'cv"></canvas><div class="hint">'+HINT[k]+'</div></div><div class="live">'+OUT[k].map(function(n,j){return '<div><span>'+n+'</span><b id="'+k+j+'"></b></div>'}).join('')+'</div><div class="ctl">'+CTL[k]+'</div>';
+ anchor.parentNode.insertBefore(s,anchor.nextSibling);anchor=s;
+ var t=document.createElement('button');t.id='tab-'+k;t.setAttribute('role','tab');nav.appendChild(t);t.addEventListener('click',function(){show(k)});
+ var o=document.createElement('option');o.value=k;o.textContent=NAMES[i];sel.appendChild(o);
+ labs.push(k);CVID[k]=k+'cv';LV[k]={};LVL[k]=2;
+ [].forEach.call(s.querySelectorAll('input'),function(e){LV[k][e.id]=1;DEF[e.id]=e.value});
+ LV[k][k+'0']=1;LV[k][k+'1']=1;LV[k][k+'2']=2;
+  addUI(k);
+ REP[k]=function(){var c=calc(k),x=TXT[k];return{t:NAMES[i],d:x[0],g:x[1],i:c.in.map(function(q){return[1,q[0],q[1]]}),o:c.out.map(function(q,j){return[j<2?1:2,OUT[k][j],q]}),c:[[1,x[3]]],a:x[2]}};
+ EDU[k]=[['در زندگی روزمره','لامپ مهتابی، صاعقه و شفق قطبی نمونه‌هایی از پلاسما هستند.'],['در صنعت و فناوری',TXT[k][2]],['در جهان هستی','بخش بزرگی از مادهٔ معمولی قابل مشاهدهٔ جهان، مانند ستارگان، در حالت پلاسما است.']];
+});
+function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+var last=0;
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;
+ KEYS.forEach(function(k){
+  if($('lab-'+k).hidden)return;
+  [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
+  var c=calc(k);c.out.forEach(function(q,j){$(k+j).textContent=q});
+  var f=fitC($(k+'cv'));if(!f)return;var x=f.x,W=f.w,H=f.h,ink=css('--ink'),mut=css('--mut'),acc=css('--acc'),ball=css('--ball'),i,cx=W/2,cy=H/2;
+  x.lineWidth=2;
+  if(k==='pgy'){for(i=30;i<W;i+=40)for(var j=25;j<H;j+=40)dot(x,i,j,1.5,mut);var R=Math.max(12,Math.min(H*0.42,H*0.08*Math.sqrt(c.u/1000/c.B)*(c.el?1:2.2))),a=T*(1+c.B)*(c.el?1:-0.6);x.strokeStyle=acc;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();dot(x,cx+R*Math.cos(a),cy+R*Math.sin(a),c.el?6:10,ball)}
+  else if(k==='pos'){var d=26*Math.sin(T*(2+(c.x-10)*0.4));for(i=0;i<8;i++)for(var m=0;m<5;m++){var px=40+i*(W-80)/7,py=40+m*(H-80)/4;dot(x,px,py,7,mut);dot(x,px+d,py,4,ball)}}
+  else if(k==='pdb'){var L=Math.max(18,Math.min(H*0.45,(Math.log(c.l)/Math.LN10+9)*14));x.strokeStyle=acc;x.setLineDash([5,5]);x.beginPath();x.arc(cx,cy,L,0,7);x.stroke();x.setLineDash([]);dot(x,cx,cy,11,ball);for(i=0;i<60;i++){var an=i*2.4+T*(0.3+(i%5)*0.1),rr=14+L*1.5*((i*0.618)%1)*((i*0.618)%1);dot(x,cx+rr*Math.cos(an),cy+rr*Math.sin(an),3,acc)}}
+  else{var A=W*0.4,B3=H*0.34;x.strokeStyle=mut;x.lineWidth=3;[1.18,0.55].forEach(function(s){x.beginPath();x.ellipse(cx,cy,A*s,B3*s,0,0,7);x.stroke()});x.strokeStyle=c.ok?ball:acc;x.lineWidth=1.5;x.beginPath();var wob=c.beta>0.05?0.16:0.01;for(i=0;i<=400;i++){var t=i/400*2*Math.PI,q=0.86+0.2*Math.sin(t*18+T*4)+wob*Math.sin(t*5+T*9);x.lineTo(cx+A*q*Math.cos(t),cy+B3*q*Math.sin(t))}x.stroke();x.fillStyle=ink;x.font='13px Tahoma';x.textAlign='center';x.fillText(c.ok?'شرط اشتعال برقرار است':'هنوز به اشتعال نرسیده',cx,cy)}
+ });
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+CATS.push(['فیزیک پلاسما',KEYS]);
+})();
 var NMAP={};[].forEach.call($('labsel').options,function(o){NMAP[o.value]=o.textContent});
 function buildLab(cat){var cur=$('labsel').value,h='';CATS.forEach(function(g){if(cat!=='all'&&cat!==g[0])return;h+='<optgroup label="'+g[0]+'">'+g[1].map(function(k){return '<option value="'+k+'">'+NMAP[k]+'</option>'}).join('')+'</optgroup>'});$('labsel').innerHTML=h;var ok=[].some.call($('labsel').options,function(o){return o.value===cur});if(ok)$('labsel').value=cur}
 $('catsel').innerHTML='<option value="all">همهٔ شاخه‌ها ('+fa(labs.length,0)+' آزمایش)</option>'+CATS.map(function(g){return '<option value="'+g[0]+'">'+g[0]+' ('+fa(g[1].length,0)+')</option>'}).join('');
