@@ -46,10 +46,22 @@ button.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:7
 .res p{margin:3px 0}
 .note{color:var(--mut);font-size:.78rem;margin-top:8px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b7a6b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="آزمایشگاه فیزیک">
+<style>
+#install{display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:10px;background:var(--acc);color:var(--bg);font:700 .95rem inherit;font-family:inherit;cursor:pointer}
+#install[hidden],#ihelp[hidden]{display:none}
+#ihelp{font-size:.8rem;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px}
+</style>
 </head>
 <body>
 <h1>آزمایشگاه فیزیک</h1>
 <p class="sub">یک آزمایش انتخاب کن تا فقط تجهیزات همان نمایش داده شود.</p>
+<button id="install" type="button" hidden>نصب برنامه</button>
+<p id="ihelp" role="status" hidden></p>
 <select id="catsel" class="labsel" aria-label="شاخهٔ فیزیک"></select>
 <select id="labsel" class="labsel" aria-label="انتخاب آزمایش"><option value="proj">پرتابه</option><option value="pend">آونگ</option><option value="fall">سقوط آزاد</option><option value="spr">فنر و جرم</option><option value="inc">سطح شیب‌دار</option><option value="col">برخورد</option><option value="ref">شکست نور</option><option value="ele">مدار الکتریکی</option><option value="cir">حرکت دایره‌ای</option><option value="buo">شناوری (ارشمیدس)</option><option value="hea">گرما و تعادل گرمایی</option><option value="gas">گاز ایده‌آل</option><option value="dop">اثر داپلر</option><option value="len">عدسی و تصویر</option><option value="ene">پایستگی انرژی</option><option value="fra">القای الکترومغناطیسی</option><option value="atw">ماشین آتوود (قانون دوم نیوتن)</option><option value="lor">نیروی لورنتس</option><option value="gea">چرخ‌دنده‌ها و نسبت انتقال</option><option value="crk">میل‌لنگ و پیستون</option><option value="lev">اهرم و مزیت مکانیکی</option><option value="cam">بادامک و پیرو</option><option value="rak">شانه و چرخ‌دنده (جابه‌جایی خطی)</option><option value="pul">قرقره‌های ترکیبی (بالابر)</option><option value="rcl">مدار RC (شارژ و دشارژ خازن)</option><option value="dio">دیود و یکسوساز</option><option value="trn">ترانزیستور (کلید و تقویت)</option><option value="opa">تقویت‌کنندهٔ عملیاتی (آپ‌امپ)</option><option value="dcy">واپاشی رادیواکتیو و نیمه‌عمر</option><option value="rth">پراکندگی رادرفورد (هستهٔ اتم)</option><option value="fis">شکافت هسته‌ای و رآکتور</option><option value="shd">جذب پرتو و حفاظ تابشی</option><option value="pho">اثر فوتوالکتریک</option><option value="boh">مدل بور و طیف هیدروژن</option><option value="dsl">تداخل دو شکاف یونگ</option><option value="qtn">تونل‌زنی کوانتومی</option><option value="wav">موج</option></select>
 <nav class="tabs" role="tablist" hidden><button role="tab" id="tab-proj" aria-selected="true">پرتابه</button><button role="tab" id="tab-pend" aria-selected="false">آونگ</button><button role="tab" id="tab-fall" aria-selected="false">سقوط آزاد</button><button role="tab" id="tab-spr" aria-selected="false">فنر و جرم</button><button role="tab" id="tab-inc" aria-selected="false">سطح شیب‌دار</button><button role="tab" id="tab-col" aria-selected="false">برخورد</button><button role="tab" id="tab-gea" aria-selected="false">x</button><button role="tab" id="tab-pho" aria-selected="false">x</button><button role="tab" id="tab-boh" aria-selected="false">x</button><button role="tab" id="tab-dsl" aria-selected="false">x</button><button role="tab" id="tab-qtn" aria-selected="false">x</button><button role="tab" id="tab-dcy" aria-selected="false">x</button><button role="tab" id="tab-rth" aria-selected="false">x</button><button role="tab" id="tab-fis" aria-selected="false">x</button><button role="tab" id="tab-shd" aria-selected="false">x</button><button role="tab" id="tab-rcl" aria-selected="false">x</button><button role="tab" id="tab-dio" aria-selected="false">x</button><button role="tab" id="tab-trn" aria-selected="false">x</button><button role="tab" id="tab-opa" aria-selected="false">x</button><button role="tab" id="tab-rak" aria-selected="false">x</button><button role="tab" id="tab-pul" aria-selected="false">x</button><button role="tab" id="tab-lev" aria-selected="false">x</button><button role="tab" id="tab-cam" aria-selected="false">x</button><button role="tab" id="tab-crk" aria-selected="false">x</button><button role="tab" id="tab-atw" aria-selected="false">x</button><button role="tab" id="tab-lor" aria-selected="false">x</button><button role="tab" id="tab-ene" aria-selected="false">x</button><button role="tab" id="tab-fra" aria-selected="false">x</button><button role="tab" id="tab-dop" aria-selected="false">x</button><button role="tab" id="tab-len" aria-selected="false">x</button><button role="tab" id="tab-hea" aria-selected="false">x</button><button role="tab" id="tab-gas" aria-selected="false">x</button><button role="tab" id="tab-cir" aria-selected="false">x</button><button role="tab" id="tab-buo" aria-selected="false">x</button><button role="tab" id="tab-ele" aria-selected="false">x</button><button role="tab" id="tab-wav" aria-selected="false">x</button><button role="tab" id="tab-ref" aria-selected="false">شکست نور</button></nav>
@@ -1595,6 +1607,24 @@ requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 window.addEventListener('resize',resize);
 resize();refresh();requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(function(){
+var b=document.getElementById('install'),h=document.getElementById('ihelp'),ev=null,K='physlab-installed';
+function done(){b.hidden=h.hidden=true}
+function save(v){try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch(e){}}
+var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,was=false;
+try{was=localStorage.getItem(K)==='1'}catch(e){}
+if(app)save(true);else b.hidden=was;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!app){save(false);b.hidden=false}});
+window.addEventListener('appinstalled',function(){ev=null;save(true);done()});
+b.onclick=function(){
+ if(ev){var p=ev;ev=null;p.prompt();p.userChoice.then(function(r){if(r.outcome==='accepted')done()});return}
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ h.textContent=ios?'در Safari دکمهٔ «اشتراک‌گذاری» را بزنید و «Add to Home Screen» را انتخاب کنید.':'از منوی مرورگر (⋮) گزینهٔ «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را بزنید. اگر قبلاً نصب کرده‌اید، برنامه را از صفحهٔ گوشی باز کنید.';
+ h.hidden=false};
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
 </body>
