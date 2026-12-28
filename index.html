@@ -2159,6 +2159,308 @@ function draw(k,n){if(n<3)return;var cv=$('nrncv'),x=cv.getContext('2d'),W=cv.cl
  [[E_(),'E',css('--acc')]].concat(n===4?[[Vm(),'Vm',css('--ball')]]:[]).forEach(function(m){x.fillStyle=m[2];x.beginPath();x.arc(X_(m[0]),30,6,0,7);x.fill();x.fillText(m[1],X_(m[0]),18)});x.restore()}
 $('lv-nrn').addEventListener('change',function(){if(LVL.nrn===1){$('zzbo').value=5;$('zzbc').value=140}});
 })();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+function P_(){var r=v('psr')/1000,dp=v('psp')*133.322,n=v('psn')/1000,l=v('psl_')/100,Q=Math.PI*Math.pow(r,4)*dp/(8*n*l);return{r:r,dp:dp,n:n,l:l,Q:Q,s:Q/(Math.PI*r*r)}}
+function K_(){return 1-v('psst')/100}
+var X={psl:{inp:{psr:1,psp:1,psn:2,psl_:2},add:[[4,'psst','تنگی رگ (کاهش شعاع، ٪)',0,75,5,50],[4,'pshr','ضربان قلب (در دقیقه)',40,180,5,70]],
+ out:[[1,'دبی خون'],[2,'سرعت میانگین'],[3,'عدد رینولدز'],
+ [2,'مقاومت رگ',function(){var p=P_();return fa(p.dp/p.Q/1e9,3)+' GPa·s/m³'}],
+ [3,'سرعت در مرکز رگ',function(){return fa(2*P_().s,2)+' m/s'}],
+ [3,'تنش برشی دیواره',function(){var p=P_();return fa(p.dp*p.r/(2*p.l),2)+' Pa'}],
+ [4,'دبی پس از تنگی',function(){return fa(P_().Q*Math.pow(K_(),4)*6e7,1)+' mL/min'}],
+ [4,'فشار لازم برای حفظ دبی',function(){return fa(v('psp')/Math.pow(K_(),4),0)+' mmHg'}],
+ [4,'عدد وومرسلی α',function(){var p=P_();return fa(p.r*Math.sqrt(2*Math.PI*v('pshr')/60*1060/p.n),2)}]],
+ goal:['شعاع و اختلاف فشار را تغییر بده و اثرشان را بر دبی ببین.','اثر گرانروی و طول رگ و مفهوم مقاومت را بررسی کن.','نیم‌رخ سرعت، تنش برشی دیواره و آرام یا آشفته بودن جریان را تحلیل کن.','اثر تنگی سراسری رگ و ضربان قلب را بسنج.'],
+ calc:['رگ گشادتر و فشار بیشتر یعنی دبی بیشتر','Q = π r⁴ ΔP / (8 η L) و مقاومت = ΔP/Q','v مرکز = ۲ v میانگین، τ = ΔP r/(2L) و Re = ρvD/η','تنگی سراسری: Q′ = Q(1−s)⁴؛ α = r √(2πfρ/η). تنگی موضعی و نبض در این مدل ساده حل نمی‌شود']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$('pslcv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,R=v('psr')*18,cy=H/2,cx=W*0.62;
+ x.save();x.strokeStyle=css('--acc');x.fillStyle=css('--ink');x.lineWidth=2;x.font='12px Tahoma';x.textAlign='center';
+ x.beginPath();for(var i=-20;i<=20;i++){var u=i/20;x.lineTo(cx+70*(1-u*u),cy+u*R)}x.stroke();x.fillText('نیم‌رخ سرعت',W/2,cy-100);
+ if(n===4){var d=R*v('psst')/100;x.fillStyle=css('--mut');x.fillRect(W*0.15,cy-R,W*0.3,d);x.fillRect(W*0.15,cy+R-d,W*0.3,d);x.fillStyle=css('--ink');x.fillText('مقایسه: مقطع تنگ‌شده',W*0.3,cy+110)}
+ x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+function A_(){var m=v('arm_m'),L=v('arm_l')/100,d=v('arm_d')/100,h=0.3,p=v('arang')*Math.PI/180,len=Math.sqrt(d*d+h*h-2*d*h*Math.cos(p)),r=d*h*Math.sin(p)/len,t=9.81*(m*L+1.5*L/2)*Math.sin(p),I=m*L*L+1.5*L*L/3;
+ return{m:m,L:L,d:d,p:p,r:r,t:t,F:t/r,Fd:(t+I*v('aracc'))/r}}
+var X={arm:{inp:{arm_m:1,arm_l:1,arm_d:2},add:[[3,'arang','زاویهٔ آرنج (درجه؛ ۱۸۰ یعنی دست کاملاً باز)',30,150,5,90],[4,'aracc','شتاب زاویه‌ای بالا آوردن (rad/s²)',0,20,1,5],[4,'arcsa','سطح مقطع مؤثر عضلات خم‌کننده (cm²)',5,30,1,22]],
+ out:[[1,'نیروی عضله (ساعد افقی)'],[2,'نیروی مفصل آرنج'],[2,'عضله / وزنه'],
+ [3,'گشتاور گرانشی',function(){return fa(A_().t,1)+' N·m'}],
+ [3,'بازوی گشتاور عضله',function(){return fa(A_().r*100,1)+' cm'}],
+ [3,'نیروی عضله در این زاویه',function(){return fa(A_().F,0)+' N'}],
+ [4,'نیروی عضله هنگام شتاب‌گیری',function(){return fa(A_().Fd,0)+' N'}],
+ [4,'تنش عضله',function(){return fa(A_().Fd/v('arcsa')*10,0)+' kPa'}],
+ [4,'نسبت به توان تقریبی عضله',function(){var q=A_().Fd/(v('arcsa')*30)*100;return fa(q,0)+'٪'+(q>100?' (بیش از توان)':'')}]],
+ goal:['وزنه و فاصلهٔ دست را تغییر بده و ببین عضله چه نیرویی لازم دارد.','اثر محل اتصال عضله و نیروی وارد بر مفصل را بررسی کن.','اثر زاویهٔ آرنج را بر گشتاور و بازوی گشتاور تحلیل کن.','حرکت شتاب‌دار و تنش عضله را بسنج.'],
+ calc:['وزنهٔ سنگین‌تر و دورتر یعنی نیروی بیشتر','F d = m g L + m(ساعد) g L/2 و نیروی مفصل = F − وزن کل','τ = g(mL + 1.5L/2) sinφ و r = d h sinφ / طول عضله (h=۳۰ cm)','F = (τ + Iα)/r و تنش = F/A؛ توان تقریبی ۳۰ N/cm². مدل فقط عضلهٔ دوسر را در نظر می‌گیرد']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$('armcv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,a=A_(),ink=css('--ink'),ball=css('--ball'),acc=css('--acc'),mut=css('--mut');
+ var s=Math.min((W*0.5)/0.4,(H*0.42)/0.4),ex=W*0.38,ey=H*0.52,ux=Math.sin(a.p),uy=-Math.cos(a.p);
+ function ln(p,q,r,t,c,w){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(p,q);x.lineTo(r,t);x.stroke()}
+ x.save();x.fillStyle=css('--panel');x.fillRect(0,0,W,H);
+ var sy=ey-0.3*s,hx=ex+a.L*s*ux,hy=ey+a.L*s*uy,mx=ex+a.d*s*ux,my=ey+a.d*s*uy;
+ ln(ex,ey,ex,sy,mut,14);ln(ex,ey,hx,hy,ink,11);ln(ex,sy,mx,my,ball,7);
+ x.fillStyle=acc;x.beginPath();x.arc(ex,ey,10,0,7);x.fill();var b=10+a.m*1.6;x.fillRect(hx-b/2,hy,b,b);
+ x.fillStyle=ink;x.font='13px Tahoma';x.textAlign='center';x.fillText('زاویهٔ آرنج: '+fa(v('arang'),0)+'°',W/2,H-10);
+ if(n===4){ln(hx,hy+b,hx,hy+b+20+a.m,ink,2);x.fillText('mg',hx,hy+b+36+a.m);var w=Math.min(1.2,a.Fd/(v('arcsa')*30));x.fillStyle=mut;x.fillRect(W-28,30,12,H-70);x.fillStyle=w>1?ball:acc;var bh=(H-70)*Math.min(1,w);x.fillRect(W-28,30+(H-70)-bh,12,bh);x.fillStyle=ink;x.fillText('بار',W-22,22)}
+ x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+function B_(){var a=v('dfr')*1e-9,K=v('dft')+273.15,w=2.414e-5*Math.pow(10,247.8/(K-140)),D=1.380649e-23*K/(6*Math.PI*w*a),x=v('dfx')*1e-6,Dm=D/v('dfmd');return{D:D,Dm:Dm,x:x}}
+function dur_(s){return s<1?fa(s*1000,2)+' میلی‌ثانیه':s<120?fa(s,2)+' ثانیه':s<7200?fa(s/60,1)+' دقیقه':s<172800?fa(s/3600,1)+' ساعت':fa(s/86400,1)+' روز'}
+var X={dfs:{inp:{dfx:1,dfr:2,dft:2},add:[[3,'dfs_t','مدت مشاهده (ثانیه)',1,100,1,10],[4,'dfdc','اختلاف غلظت دو سوی لایه (mM)',0.1,20,0.1,5],[4,'dfvv','سرعت جریان همراه (µm/s)',0.1,100,0.1,1]],
+ out:[[2,'ضریب انتشار D در آب'],[1,'زمان لازم در آب'],[1,'زمان برای فاصلهٔ دو برابر'],
+ [3,'ضریب انتشار در محیط',function(){return fa(B_().Dm*1e12,1)+' µm²/s'}],
+ [3,'زمان لازم در محیط',function(){var b=B_();return dur_(b.x*b.x/(2*b.Dm))}],
+ [3,'جابه‌جایی مؤثر (RMS، یک‌بعدی)',function(){return fa(Math.sqrt(2*B_().Dm*v('dfs_t'))*1e6,1)+' µm'}],
+ [4,'شار فیک J',function(){var b=B_();return fa(b.Dm*v('dfdc')/b.x*1000,3)+' mmol/m²·s'}],
+ [4,'عدد پِکله Pe',function(){var b=B_();return fa(v('dfvv')*1e-6*b.x/b.Dm,3)}],
+ [4,'روش غالب انتقال',function(){var b=B_(),p=v('dfvv')*1e-6*b.x/b.Dm;return p>1?'جریان':'انتشار'}]],
+ goal:['فاصله را دو برابر کن و ببین زمان چند برابر می‌شود.','اثر اندازهٔ مولکول و دما را بر ضریب انتشار بررسی کن.','اثر گرانروی محیط و جابه‌جایی تصادفی در زمان را تحلیل کن.','قانون فیک را به کار ببر و انتشار را با انتقال جریانی مقایسه کن.'],
+ calc:['زمان انتشار با مربع فاصله متناسب است','D = kT/(6πηr) با η آب و t = x²/(2D)','D محیط = D آب / گرانروی نسبی و x(RMS) = √(2Dt)','J = D ΔC/Δx (ضخامت لایه = فاصلهٔ انتشار) و Pe = v x / D']}
+};
+$('lab-dfs').querySelector('.ctl').insertAdjacentHTML('beforeend','<div class="row"><label for="dfmd">محیط (گرانروی نسبت به آب)</label><select id="dfmd"><option value="1">آب (۱)</option><option value="1.7">پلاسمای خون (حدود ۱٫۷)</option><option value="4">سیتوپلاسم (حدود ۴)</option><option value="1000">گلیسرول (حدود ۱۰۰۰)</option></select></div>');
+X.dfs.inp.dfmd=3;DEF.dfmd='1';
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$('dfscv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,b=B_();
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.lineWidth=2;
+ var r=Math.min(H*0.42,Math.sqrt(2*b.Dm*v('dfs_t'))*1e6*1.5);x.strokeStyle=css('--ink');x.setLineDash([5,4]);x.beginPath();x.arc(W/2,H/2,Math.max(3,r),0,7);x.stroke();x.fillStyle=css('--ink');x.fillText('دایره: جابه‌جایی مؤثر (نمادین)',W/2,18);
+ if(n===4){var g=x.createLinearGradient(20,0,W-20,0);g.addColorStop(0,css('--ball'));g.addColorStop(1,css('--panel'));x.fillStyle=g;x.fillRect(20,H-34,W-40,12);x.fillStyle=css('--ink');x.fillText('غلظت زیاد ← کم',W/2,H-6)}
+ x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+var memo={};
+function M_(key,fn){return memo[key]!==undefined?memo[key]:(memo[key]=fn())}
+function orbit(x,n){var r=v('nlgr'),a=[x];for(var i=0;i<n;i++){x=r*x*(1-x);a.push(x)}return a}
+function lya(){var r=v('nlgr');return M_('l'+r,function(){var x=0.2,l=0,i;for(i=0;i<1000;i++)x=r*x*(1-x);for(i=0;i<4000;i++){x=r*x*(1-x);l+=Math.log(Math.max(1e-12,Math.abs(r*(1-2*x))))}return l/4000})}
+function fx(){return Math.sqrt(8/3*Math.max(0,v('nlzr')-1))}
+function rk(s,h,f){function ad(a,b,c){return a.map(function(q,i){return q+b[i]*c})}var a=f(s),b=f(ad(s,a,h/2)),c=f(ad(s,b,h/2)),d=f(ad(s,c,h));return s.map(function(q,i){return q+h*(a[i]+2*b[i]+2*c[i]+d[i])/6})}
+function split(){var A=v('ndpa'),m=v('ndpm'),th=v('ndth');return M_('d'+[A,m,th],function(){
+ function f(s){var d=s[0]-s[1],w1=s[2],w2=s[3],g=9.81,den=2+m-m*Math.cos(2*d);return[w1,w2,(-g*(2+m)*Math.sin(s[0])-m*g*Math.sin(s[0]-2*s[1])-2*Math.sin(d)*m*(w2*w2+w1*w1*Math.cos(d)))/den,2*Math.sin(d)*(w1*w1*(1+m)+g*(1+m)*Math.cos(s[0])+w2*w2*m*Math.cos(d))/den]}
+ var a=A*Math.PI/180,p=[a,a,0,0],q=[a+1.745e-5,a+1.745e-5,0,0],t=0;while(t<30){p=rk(p,0.005,f);q=rk(q,0.005,f);t+=0.005;if(Math.abs(p[1]-q[1])*180/Math.PI>th)return t}return null})}
+function forced(){var mu=v('nvpm'),F=v('nvf'),w=v('nvw'),x0=v('nvpx');return M_('v'+[mu,F,w,x0],function(){
+ var T=2*Math.PI/w,n=200,h=T/n,s=[x0,0,0],i,p=[],tr=[],max=0;function f(q){return[q[1],mu*(1-q[0]*q[0])*q[1]-q[0]+F*Math.cos(w*q[2]),1]}
+ for(i=0;i<n*120;i++){s=rk(s,h,f);if(i>=n*80){max=Math.max(max,Math.abs(s[0]));tr.push(s[0]);if(i%n===0)p.push(s[0])}}
+ var per=0;for(var k=1;k<=7&&!per;k++){if(p.every(function(q,j){return j<k||Math.abs(q-p[j-k])<0.03}))per=k}return{max:max,per:per,tr:tr.slice(-n*6)}})}
+var X={
+nlg:{inp:{nlgr:1,nlgx:2},add:[[4,'nlgd','خطای آغازین: ۱۰ به توان منفی',3,10,1,6]],
+ out:[[1,'رفتار'],[3,'نمای لیاپانوف λ'],[1,'x پس از ۱۰۰۰ گام'],
+ [2,'نقطهٔ ثابت ۱ − 1/r',function(){return fa(1-1/v('nlgr'),4)}],
+ [2,'پنج گام نخست',function(){return orbit(v('nlgx'),5).slice(1).map(function(q){return fa(q,2)}).join('، ')}],
+ [3,'فاصلهٔ r تا آغاز آشوب (۳٫۵۷)',function(){return fa(v('nlgr')-3.5699,3)}],
+ [4,'اختلاف دو مسیر پس از ۳۰ گام',function(){var x=v('nlgx');var d=Math.abs(orbit(x,30)[30]-orbit(x+Math.pow(10,-v('nlgd')),30)[30]);return d<1e-12?'تقریباً صفر':d<0.001?d.toExponential(1):fa(d,3)}],
+ [4,'افق پیش‌بینی (گام)',function(){var l=lya();return l>0.005?fa(Math.log(0.1*Math.pow(10,v('nlgd')))/l,0):'محدود به آشوب نیست'}]],
+ goal:['r را تغییر بده و ببین جمعیت ثابت، نوسانی یا بی‌نظم می‌شود.','اثر مقدار آغازین و نقطهٔ ثابت را بررسی کن.','با نمای لیاپانوف مرز نظم و آشوب را تشخیص بده.','رشد خطای کوچک و حد پیش‌بینی‌پذیری را بسنج.'],
+ calc:['رشد بیشتر می‌تواند رفتار را بی‌نظم کند','xₙ₊₁ = r xₙ (1 − xₙ) و x* = 1 − 1/r','λ = میانگین ln|r(1−2x)|؛ λ>0 یعنی آشوب','افق ≈ ln(0.1/δ₀)/λ؛ ثابت فایگنباوم دوشاخگی حدود ۴٫۶۶۹ است']},
+nlz:{inp:{nlzr:1},add:[[4,'nlze','خطای اندازه‌گیری: ۱۰ به توان منفی',2,10,1,5]],
+ out:[[1,'رفتار'],[2,'مقدار x'],[3,'فاصلهٔ دو مسیر نزدیک'],
+ [2,'نقاط تعادل x = ±',function(){return fa(fx(),2)}],
+ [3,'آستانهٔ ناپایداری ρ',function(){return fa(24.74,2)}],
+ [3,'آهنگ فشرده‌شدن حجم فاز',function(){return fa(-(10+1+8/3),2)+' 1/s'}],
+ [4,'نمای لیاپانوف (مرجع)',function(){return v('nlzr')===28?fa(0.906,3):'فقط برای ρ=۲۸'}],
+ [4,'زمان پیش‌بینی‌پذیری',function(){return v('nlzr')===28?fa(v('nlze')*Math.LN10/0.906,1)+' واحد زمان':'فقط برای ρ=۲۸'}]],
+ goal:['ρ را تغییر بده و شکل مسیر را ببین.','نقاط تعادل و مقدار x را دنبال کن.','اثر پروانه‌ای و آستانهٔ آشوب را تحلیل کن.','حد پیش‌بینی را با خطای اندازه‌گیری بسنج.'],
+ calc:['پارامتر بزرگ‌تر، حرکت پیچیده‌تر','x = ±√(β(ρ−1)) و z = ρ−1','ρ آستانه = σ(σ+β+3)/(σ−β−1) و ∇·f = −(σ+1+β)','زمان ≈ ln(1/δ₀)/λ']},
+ndp:{inp:{ndpa:1,ndpm:2},add:[[4,'ndth','آستانهٔ جدا شدن دو آونگ (درجه)',1,30,1,10]],
+ out:[[1,'زاویهٔ میلهٔ اول'],[1,'زاویهٔ میلهٔ دوم'],[3,'اختلاف دو آونگ همزاد'],
+ [2,'بسامدهای نوسان کوچک',function(){var m=v('ndpm'),r=Math.sqrt(m*(1+m));return fa(Math.sqrt(9.81*(1+m-r))/(2*Math.PI),2)+' و '+fa(Math.sqrt(9.81*(1+m+r))/(2*Math.PI),2)+' Hz'}],
+ [3,'انرژی آغازین',function(){var m=v('ndpm'),c=1-Math.cos(v('ndpa')*Math.PI/180);return fa(9.81*c*(1+2*m),1)+' J'}],
+ [3,'واژگونی میلهٔ دوم از نظر انرژی',function(){var m=v('ndpm'),c=1-Math.cos(v('ndpa')*Math.PI/180);return c*(1+2*m)>=2*m?'ممکن':'ناممکن'}],
+ [4,'زمان جدا شدن (خطای ۰٫۰۰۱°)',function(){var t=split();return t===null?'تا ۳۰ ثانیه جدا نشد':fa(t,1)+' s'}],
+ [4,'آهنگ متوسط رشد خطا',function(){var t=split();return t===null?'—':fa(Math.log(v('ndth')/0.001)/t,2)+' 1/s'}]],
+ goal:['زاویهٔ آغازین را تغییر بده و حرکت دو میله را ببین.','اثر نسبت جرم و بسامدهای نوسان کوچک را بررسی کن.','انرژی و حساسیت به شرایط آغازین را تحلیل کن.','زمان جدا شدن دو آونگ تقریباً یکسان را اندازه بگیر.'],
+ calc:['زاویهٔ بزرگ‌تر، حرکت نامنظم‌تر','ω² = (g/L)[(1+μ) ∓ √(μ(1+μ))] برای زاویهٔ کوچک','E = gL(1−cos θ)(m₁ + 2m₂) با m₁=1 kg و L=1 m','آهنگ ≈ ln(آستانه/δ₀)/t']},
+nvp:{inp:{nvpm:1,nvpx:2},add:[[4,'nvf','دامنهٔ نیروی خارجی F',0,5,0.1,1],[4,'nvw','بسامد نیروی خارجی ω',0.5,3,0.05,1.2]],
+ out:[[2,'دامنهٔ نوسان'],[2,'دورهٔ تناوب'],[1,'نوع نوسان'],
+ [3,'نوع نقطهٔ مبدأ',function(){return v('nvpm')<2?'کانون ناپایدار':'گره ناپایدار'}],
+ [3,'دورهٔ تقریبی نظری',function(){var m=v('nvpm');return m<=1?fa(2*Math.PI*(1+m*m/16),2)+' s':m>=3?fa((3-2*Math.LN2)*m+7.014*Math.pow(m,-1/3),2)+' s':'بین دو تقریب'}],
+ [4,'بیشینهٔ پاسخ با نیرو',function(){return fa(forced().max,2)}],
+ [4,'پاسخ به نیروی خارجی',function(){var p=forced().per;return p?'قفل‌شده؛ دوره = '+fa(p,0)+' برابر دورهٔ نیرو':'قفل نشده یا بی‌نظم'}]],
+ goal:['μ را تغییر بده و شکل نوسان را ببین.','نشان بده دامنهٔ نهایی به مقدار آغازین وابسته نیست.','پایداری مبدأ و تقریب‌های دوره را تحلیل کن.','با نیروی خارجی، پدیدهٔ قفل بسامد را بررسی کن.'],
+ calc:['μ بزرگ‌تر، نوسان جهشی‌تر','x″ − μ(1−x²)x′ + x = 0','μ کوچک: T≈2π(1+μ²/16)؛ μ بزرگ: T≈(3−2ln2)μ+7.014μ^(−1/3)','x″ − μ(1−x²)x′ + x = F cos ωt']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,ink=css('--ink'),ball=css('--ball'),acc=css('--acc');
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=ink;x.lineWidth=1.5;
+ if(k==='nlg'){var X_=function(r){return 8+(r-2.5)/1.5*(W-16)};x.setLineDash([3,3]);x.strokeStyle=acc;x.beginPath();x.moveTo(X_(3.5699),0);x.lineTo(X_(3.5699),H*0.66);x.stroke();x.fillText('آغاز آشوب',X_(3.5699)-30,14);
+  if(n===4){x.setLineDash([]);x.strokeStyle=ball;var h=H*0.66,o=orbit(v('nlgx')+Math.pow(10,-v('nlgd')),60);x.beginPath();o.forEach(function(y,i){x.lineTo(8+i/60*(W-16),H-6-y*(H-h-14))});x.stroke()}}
+ else if(k==='nlz'){var f=fx();[-f,f].forEach(function(p){var px=W/2+p*W/55,py=H-10-(v('nlzr')-1)*(H-20)/80;x.strokeStyle=ink;x.beginPath();x.arc(px,py,6,0,7);x.stroke()});x.fillText('دایره‌ها: نقاط تعادل',W/2,16)}
+ else if(k==='ndp'){x.fillText(n===4?'زمان جدایی: '+(split()===null?'بیش از ۳۰ s':fa(split(),1)+' s'):'آونگ همزاد برای سنجش حساسیت',W/2,16)}
+ else if(n===4){var t=forced().tr,m=forced().max||1;x.fillStyle=css('--panel');x.fillRect(0,0,W,H);x.strokeStyle=css('--mut');x.beginPath();x.moveTo(8,H/2);x.lineTo(W-8,H/2);x.stroke();x.strokeStyle=ball;x.beginPath();t.forEach(function(y,i){if(i%3===0)x.lineTo(8+i/t.length*(W-16),H/2-y/m*H*0.36)});x.stroke();x.fillStyle=ink;x.fillText('پاسخ x(t) با نیروی خارجی (۶ دورهٔ نیرو)',W/2,20)}
+ else x.fillText('مبدأ ناپایدار است',W/2,16);
+ x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+var AU=1.496e11,MU=1.327e20;
+function vv(r){return Math.sqrt(MU*v('akpm')*(2/r-1/v('akpa'))/AU)/1000}
+function ho(){var M=MU*v('akpm'),r1=v('akpa')*AU,r2=v('akph')*AU,at=(r1+r2)/2;return{dv:(Math.abs(Math.sqrt(M*(2/r1-1/at))-Math.sqrt(M/r1))+Math.abs(Math.sqrt(M/r2)-Math.sqrt(M*(2/r2-1/at))))/1000,t:Math.PI*Math.sqrt(at*at*at/M)/86400}}
+function lum(){return Math.pow(v('abbr'),2)*Math.pow(v('abbt')/5772,4)}
+function tr(){var rs=v('atrs'),P=v('atrd'),a=Math.pow(P/365.25,2/3),rp=v('atrp'),d=Math.pow(rp*0.009158/rs,2);return{a:a,d:d,P:P,rp:rp,prob:rs*0.00465/a,T:5772*Math.sqrt(rs*0.00465/(2*a))*Math.pow(0.7,0.25),K:0.0895*v('atrm')*Math.pow(P/365.25,-1/3),snr:d*1e6/v('atrn')*Math.sqrt(Math.max(1,Math.floor(365.25/P)))}}
+function hb(){var H=v('ahbh'),D=v('ahbd'),b=H*D/299792,Om=v('ahbm'),Ol=1-Om;return{H:H,D:D,b:b,age:2/(3*Math.sqrt(Ol))*Math.log(Math.sqrt(Ol/Om)+Math.sqrt(1+Ol/Om))*977.8/H,rho:3*Math.pow(H/3.0857e19,2)/(8*Math.PI*6.674e-11)}}
+var X={
+akp:{inp:{akpa:1,akpe:2,akpm:3},add:[[4,'akph','شعاع مدار مقصد (AU)',0.4,5,0.1,1.5]],
+ out:[[1,'دورهٔ گردش'],[2,'سرعت فعلی'],[2,'فاصلهٔ فعلی از ستاره'],
+ [3,'کمترین و بیشترین فاصله',function(){var a=v('akpa'),e=v('akpe');return fa(a*(1-e),2)+' و '+fa(a*(1+e),2)+' AU'}],
+ [3,'سرعت در حضیض',function(){return fa(vv(v('akpa')*(1-v('akpe'))),1)+' km/s'}],
+ [3,'سرعت در اوج',function(){return fa(vv(v('akpa')*(1+v('akpe'))),1)+' km/s'}],
+ [4,'Δv انتقال هوهمان',function(){return fa(ho().dv,2)+' km/s'}],
+ [4,'زمان انتقال',function(){return fa(ho().t,0)+' روز'}]],
+ goal:['اندازهٔ مدار را تغییر بده و دورهٔ گردش را ببین.','بیضوی بودن مدار و تغییر سرعت سیاره را بررسی کن.','اثر جرم ستاره و سرعت در حضیض و اوج را تحلیل کن.','انتقال فضاپیما میان دو مدار دایره‌ای را محاسبه کن.'],
+ calc:['مدار بزرگ‌تر یعنی سال طولانی‌تر','v² = GM(2/r − 1/a)','r حضیض = a(1−e) و r اوج = a(1+e)','هوهمان: از مدار دایره‌ای با شعاع a به شعاع مقصد؛ دو ضربهٔ سرعت و نیم‌دور بیضی']},
+abb:{inp:{abbt:1,abbr:2},add:[[4,'abbd','فاصله تا ستاره (سال نوری)',4,1000,1,33]],
+ out:[[1,'طول موج بیشینه'],[2,'درخشندگی'],[1,'رده و رنگ'],
+ [3,'توان تابشی کل',function(){return (lum()*3.828e26).toExponential(2)+' W'}],
+ [3,'شدت تابش سطح',function(){return fa(5.67e-8*Math.pow(v('abbt'),4)/1e6,1)+' MW/m²'}],
+ [3,'فاصلهٔ دریافت تابشِ برابر زمین',function(){return fa(Math.sqrt(lum()),2)+' AU'}],
+ [4,'قدر مطلق (بولومتریک)',function(){return fa(4.74-2.5*Math.log10(lum()),2)}],
+ [4,'قدر ظاهری (بولومتریک)',function(){return fa(4.74-2.5*Math.log10(lum())+5*Math.log10(v('abbd')/32.616),2)}]],
+ goal:['دما را تغییر بده و رنگ ستاره را ببین.','اثر اندازهٔ ستاره را بر درخشندگی بررسی کن.','توان تابشی و فاصلهٔ مناسب سیاره را تحلیل کن.','روشنایی ستاره از دید زمین را با قدر نجومی بسنج.'],
+ calc:['ستارهٔ داغ‌تر آبی‌تر است','L/L☉ = (R/R☉)² (T/5772)⁴','شدت = σT⁴ و d(AU) = √(L/L☉)','M = 4.74 − 2.5 log L و m = M + 5 log(d / 32.6 ly)']},
+atr:{inp:{atrp:1,atrs:2,atrd:2},add:[[4,'atrm','جرم سیاره (زمین)',0.5,1000,0.5,300],[4,'atrn','نوفهٔ اندازه‌گیری هر گذر (ppm)',20,2000,10,200]],
+ out:[[1,'افت نور ستاره'],[2,'مدت گذر'],[2,'فاصله تا ستاره'],
+ [3,'احتمال هندسی دیدن گذر',function(){return fa(Math.min(1,tr().prob)*100,2)+'٪'}],
+ [3,'دمای تعادلی سیاره',function(){return fa(tr().T-273.15,0)+' °C'}],
+ [4,'دامنهٔ سرعت شعاعی ستاره',function(){return fa(tr().K,2)+' m/s'}],
+ [4,'چگالی سیاره',function(){var t=tr();return fa(5.51*v('atrm')/Math.pow(t.rp,3),2)+' g/cm³'}],
+ [4,'سیگنال به نوفه در یک سال',function(){var q=tr().snr;return fa(q,1)+(q>7?' (قابل کشف)':' (ضعیف)')}]],
+ goal:['اندازهٔ سیاره را تغییر بده و افت نور را ببین.','اثر اندازهٔ ستاره و دورهٔ گردش را بررسی کن.','احتمال دیدن گذر و دمای سیاره را تحلیل کن.','با سرعت شعاعی، چگالی و نوفه، کشف سیاره را ارزیابی کن.'],
+ calc:['سیارهٔ بزرگ‌تر، افت نور بیشتر','افت = (Rp/Rs)² و a = P^(2/3) برای ستارهٔ هم‌جرم خورشید','احتمال ≈ Rs/a و T = T★√(Rs/2a)(1−A)^¼ با A=۰٫۳ و T★=۵۷۷۲ K','K ≈ 0.0895 m/s × Mp × (P سال)^(−⅓)؛ SNR = افت/نوفه × √تعداد گذر؛ جرم و اندازهٔ سیاره دستی و مستقل انتخاب می‌شوند']},
+ahb:{inp:{ahbd:1,ahbh:2},add:[[4,'ahbm','سهم مادهٔ جهان Ωm',0.1,0.9,0.05,0.3]],
+ out:[[1,'سرعت دور شدن'],[2,'انتقال به سرخ z'],[2,'سن تقریبی جهان'],
+ [3,'زمان تقریبی سفر نور',function(){return fa(v('ahbd')*3.2616,0)+' میلیون سال'}],
+ [3,'طول موج دریافتی Hα',function(){return fa(656.3*(1+v('ahbh')*v('ahbd')/299792),1)+' nm'}],
+ [3,'z با فرمول داپلر نسبیتی',function(){var b=v('ahbh')*v('ahbd')/299792;return fa(Math.sqrt((1+b)/(1-b))-1,4)}],
+ [4,'سن جهان تخت با ماده و انرژی تاریک',function(){return fa(hb().age,2)+' میلیارد سال'}],
+ [4,'چگالی بحرانی',function(){return (hb().rho/1e-27).toFixed(2)+' ×10⁻²⁷ kg/m³'}],
+ [4,'شعاع هابل c/H₀',function(){return fa(299792/v('ahbh'),0)+' Mpc'}]],
+ goal:['فاصلهٔ کهکشان را تغییر بده و سرعت دور شدن را ببین.','اثر ثابت هابل بر انتقال به سرخ و سن جهان را بررسی کن.','طیف دریافتی و زمان سفر نور را تحلیل کن.','سن و چگالی جهان را در مدل کیهان تخت بسنج.'],
+ calc:['دورتر یعنی تندتر دور می‌شود','v = H₀d و z ≈ v/c','t ≈ d/c (برای فاصلهٔ کم)؛ فرمول داپلر فقط برای مقایسه است، نه انبساط کیهانی','t₀ = (2/3H₀√ΩΛ) asinh√(ΩΛ/Ωm) و ρc = 3H₀²/8πG']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,ink=css('--ink'),ball=css('--ball'),acc=css('--acc');
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=ink;
+ if(k==='akp'){var b=Math.sqrt(1-Math.pow(v('akpe'),2)),A=Math.min((W-30)/2,(H-30)/2/b);[[A,'حضیض'],[-A,'اوج']].forEach(function(p){x.fillStyle=acc;x.beginPath();x.arc(W/2+p[0],H/2,5,0,7);x.fill();x.fillStyle=ink;x.fillText(p[1],W/2+p[0]*0.86,H/2+22)});if(n===4)x.fillText('مقصد: '+fa(v('akph'),1)+' AU',W/2,14)}
+ else if(k==='abb')x.fillText(n===4?'فاصله: '+fa(v('abbd'),0)+' سال نوری':'سطح زیر منحنی: توان تابشی',W*0.62,H*0.5);
+ else if(k==='atr'){x.fillText('احتمال دیدن گذر: '+fa(Math.min(1,tr().prob)*100,1)+'٪',W/2,14);if(n===4){var y=H-28;x.strokeStyle=ball;x.lineWidth=1.5;x.beginPath();for(var i=10;i<=W-10;i+=3)x.lineTo(i,y-14*Math.sin((i-10)/(W-20)*4*Math.PI));x.stroke();x.fillText('نوسان سرعت ستاره (نمادین)',W/2,H-3)}}
+ else x.fillText(n===4?'Ωm = '+fa(v('ahbm'),2):'نور امروز، پیام گذشتهٔ کهکشان است',W/2,16);
+ x.restore()}
+})();
 var NMAP={};[].forEach.call($('labsel').options,function(o){NMAP[o.value]=o.textContent});
 function buildLab(cat){var cur=$('labsel').value,h='';CATS.forEach(function(g){if(cat!=='all'&&cat!==g[0])return;h+='<optgroup label="'+g[0]+'">'+g[1].map(function(k){return '<option value="'+k+'">'+NMAP[k]+'</option>'}).join('')+'</optgroup>'});$('labsel').innerHTML=h;var ok=[].some.call($('labsel').options,function(o){return o.value===cur});if(ok)$('labsel').value=cur}
 $('catsel').innerHTML='<option value="all">همهٔ شاخه‌ها ('+fa(labs.length,0)+' آزمایش)</option>'+CATS.map(function(g){return '<option value="'+g[0]+'">'+g[0]+' ('+fa(g[1].length,0)+')</option>'}).join('');
