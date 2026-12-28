@@ -2461,6 +2461,91 @@ function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.cli
  else x.fillText(n===4?'Ωm = '+fa(v('ahbm'),2):'نور امروز، پیام گذشتهٔ کهکشان است',W/2,16);
  x.restore()}
 })();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+DEF.pgyp='e';var QE=1.602e-19,ME=9.109e-31,MP=1.6726e-27,E0=8.854e-12;
+function si(x,u){var p=[[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']],i=0;if(!x)return '۰ '+u;while(i<p.length-1&&Math.abs(x)<p[i][0])i++;return fa(x/p[i][0],2)+' '+p[i][1]+u}
+function gm(){return $('pgyp').value==='e'?ME:MP}
+function al(){return Math.atan2(v('pgyv'),v('pgyz'))}
+function fp(){return Math.sqrt(Math.pow(10,v('posn'))*QE*QE/(E0*ME))/(2*Math.PI)}
+function fw(){return Math.pow(10,v('posf'))}
+function db(){var n=Math.pow(10,v('pdbn')),t=v('pdbt'),l=Math.sqrt(E0*t/(n*QE)),N=4/3*Math.PI*n*l*l*l,L=Math.log(9*N);return{n:n,t:t,l:l,N:N,nu:N>1?2.91e-12*n*L*Math.pow(t,-1.5):0}}
+function tk(){var B=v('ptkb'),T=v('ptkt'),n=v('ptkn')*1e20,tau=v('ptke'),a=v('ptka'),R=3*a,V=2*Math.PI*Math.PI*R*a*a*1.7,K=[1,2,5,10,20,30],S=[6.8e-27,2.6e-25,1.3e-23,1.1e-22,4.2e-22,6.7e-22],i=0;while(i<4&&T>K[i+1])i++;
+ var sv=Math.exp(Math.log(S[i])+(Math.log(S[i+1])-Math.log(S[i]))*Math.log(T/K[i])/Math.log(K[i+1]/K[i])),P=n*n/4*sv*17.6e6*QE*V/1e6,loss=3*n*T*1000*QE*V/tau/1e6,heat=Math.max(0,loss-P/5),I=v('ptki');
+ return{P:P,a:P/5,loss:loss,heat:heat,R:R,V:V,gw:n/1e20/(I/(Math.PI*a*a)),q:5*a*a*B*(1+1.7*1.7)/2/(R*I)}}
+var X={
+pgy:{inp:{pgyb:1,pgyp:2,pgyv:2},add:[[3,'pgye','میدان الکتریکی عمود بر B (kV/m)',0,100,1,10],[4,'pgyz','سرعت موازی با B (km/s)',0,10000,100,1000],[4,'pgym','نسبت آینهٔ مغناطیسی Bmax/B',1.1,10,0.1,3]],
+ out:[[1,'شعاع لارمور'],[2,'بسامد سیکلوترون'],[2,'دورهٔ چرخش'],
+ [3,'سرعت رانش E×B',function(){return si(v('pgye')*1000/v('pgyb'),'m/s')}],
+ [3,'انرژی جنبشی چرخشی',function(){return si(0.5*gm()*Math.pow(v('pgyv')*1000,2)/QE,'eV')}],
+ [3,'گشتاور مغناطیسی μ',function(){return (0.5*gm()*Math.pow(v('pgyv')*1000,2)/v('pgyb')).toExponential(2)+' J/T'}],
+ [4,'گام مارپیچ',function(){return si(v('pgyz')*1000*2*Math.PI*gm()/(QE*v('pgyb')),'m')}],
+ [4,'زاویهٔ گام',function(){return fa(al()*180/Math.PI,1)+'°'}],
+ [4,'در آینهٔ مغناطیسی',function(){return Math.pow(Math.sin(al()),2)>1/v('pgym')?'بازتاب و محبوس':'می‌گریزد'}]],
+ goal:['میدان را قوی‌تر کن و ببین دایره چه می‌شود.','الکترون و پروتون و اثر سرعت را مقایسه کن.','رانش E×B و گشتاور مغناطیسی را بررسی کن.','حرکت مارپیچ و محبوس شدن در آینهٔ مغناطیسی را تحلیل کن.'],
+ calc:['میدان قوی‌تر، دایرهٔ کوچک‌تر','r = mv/(|q|B) و f = |q|B/(2πm)','v رانش = E/B و μ = mv⊥²/2B','گام = v∥T و شرط محبوس شدن: sin²α > B/Bmax']},
+pos:{inp:{posn:1},add:[[2,'posf','بسامد موج رادیویی: ۱۰ˣ هرتز',5,16,0.1,9.5],[3,'post','دمای الکترون (eV)',0.1,100,0.1,2],[3,'posk','عدد موج kλD',0.05,0.5,0.01,0.2]],
+ out:[[1,'بسامد پلاسما'],[2,'دورهٔ نوسان'],[2,'طول موج قطع'],
+ [2,'سرنوشت موج رادیویی',function(){return fw()>fp()?'عبور می‌کند':'بازمی‌تابد'}],
+ [3,'سرعت گرمایی الکترون',function(){return si(Math.sqrt(v('post')*QE/ME),'m/s')}],
+ [3,'بسامد موج بوهم–گراس',function(){return si(fp()*Math.sqrt(1+3*Math.pow(v('posk'),2)),'Hz')}],
+ [4,'ضریب شکست',function(){var q=1-Math.pow(fp()/fw(),2);return q>0?fa(Math.sqrt(q),4):'موهومی (بدون عبور)'}],
+ [4,'سرعت گروه موج رادیویی',function(){var q=1-Math.pow(fp()/fw(),2);return q>0?si(2.998e8*Math.sqrt(q),'m/s'):'—'}],
+ [4,'عمق نفوذ',function(){var q=Math.pow(fp(),2)-Math.pow(fw(),2);return q>0?si(2.998e8/(2*Math.PI*Math.sqrt(q)),'m'):'نامحدود (عبور)'}]],
+ goal:['چگالی را تغییر بده و سرعت نوسان را ببین.','بررسی کن کدام موج رادیویی از پلاسما می‌گذرد.','اثر دمای الکترون بر موج پلاسما را تحلیل کن.','ضریب شکست، سرعت گروه و عمق نفوذ را بسنج.'],
+ calc:['چگالی بیشتر، نوسان تندتر','ωp = √(n e²/(ε₀ mₑ)) و عبور وقتی f > fp','ω² = ωp²(1 + 3k²λD²) و vth = √(kT/m)','n² = 1 − fp²/f²، vg = c n و δ = c/√(ωp² − ω²)']},
+pdb:{inp:{pdbn:1,pdbt:2},add:[[4,'pdbr','فاصله از بار آزمون (برحسب λD)',0.1,5,0.1,1]],
+ out:[[1,'طول دِبای'],[2,'ذرات در کرهٔ دِبای'],[2,'وضعیت'],
+ [3,'بسامد برخورد تقریبی',function(){var d=db();return d.nu?si(d.nu,'Hz'):'بیرون از محدودهٔ مدل'}],
+ [3,'مسافت آزاد میانگین',function(){var d=db();return d.nu?si(Math.sqrt(d.t*QE/ME)/d.nu,'m'):'—'}],
+ [4,'باقی‌ماندهٔ پتانسیل نسبت به خلأ',function(){return fa(Math.exp(-v('pdbr'))*100,1)+'٪'}],
+ [4,'سرعت بوهم (هیدروژن)',function(){return si(Math.sqrt(v('pdbt')*QE/MP),'m/s')}],
+ [4,'پتانسیل شناور دیواره',function(){return fa(-0.5*Math.log(MP/(2*Math.PI*ME))*v('pdbt'),2)+' V'}]],
+ goal:['چگالی را تغییر بده و طول پوشش را ببین.','اثر دما و شرط پلاسمای ایده‌آل را بررسی کن.','برخورد ذرات و مسافت آزاد را تحلیل کن.','پتانسیل پوشیده و برهم‌کنش پلاسما با دیواره را بسنج.'],
+ calc:['پلاسمای چگال‌تر، پوشش در فاصلهٔ کمتر','λD = √(ε₀ kTe/(n e²)) و ND = (4π/3) n λD³','ν ≈ 2.91×10⁻¹² n lnΛ T^(−3/2) (تقریبی)','φ = φ خلأ × e^(−r/λD)، vB = √(Te/mi) و Vf ≈ −(Te/2) ln(mi/2πme)']},
+ptk:{inp:{ptkt:1,ptke:1,ptkn:2,ptkb:2},add:[[3,'ptka','شعاع فرعی پلاسما a (m)',0.5,3,0.1,2],[4,'ptki','جریان پلاسما (MA)',1,25,0.5,15]],
+ out:[[1,'حاصل‌ضرب سه‌گانه'],[2,'نسبت فشار β'],[1,'نسبت به هدف اشتعال'],
+ [3,'توان همجوشی',function(){return fa(tk().P,0)+' MW'}],
+ [3,'گرمایش ذرات آلفا',function(){return fa(tk().a,0)+' MW'}],
+ [3,'اتلاف توان',function(){return fa(tk().loss,0)+' MW'}],
+ [4,'بهرهٔ Q',function(){var t=tk();return t.heat?fa(t.P/t.heat,1):'اشتعال (بی‌نیاز از گرمایش)'}],
+ [4,'نسبت به حد چگالی گرین‌والد',function(){var g=tk().gw;return fa(g,2)+(g>1?' (ناپایدار)':'')}],
+ [4,'ضریب ایمنی q (تقریبی)',function(){var q=tk().q;return fa(q,1)+(q<2?' (خطر ناپایداری)':'')}]],
+ goal:['دما و زمان محصورسازی را بالا ببر تا به هدف نزدیک شوی.','اثر چگالی و میدان مغناطیسی و فشار β را بررسی کن.','توازن توان همجوشی و اتلاف را تحلیل کن.','بهره و حدهای پایداری توکامک را بسنج.'],
+ calc:['دما و زمان بیشتر، نزدیک‌تر به همجوشی','β = 2nkT/(B²/2μ₀)','P = (n²/4)⟨σv⟩ E V، اتلاف = 3nkTV/τ با حجم V = 2π²Ra²κ (R=3a و کشیدگی κ=۱٫۷)','Q = توان همجوشی / گرمایش لازم، n_G = I/(πa²) و q ≈ 5a²B(1+κ²)/(2RI)؛ مدل ساده و τ مستقل فرض شده']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3&&!(k==='pos'&&n===2))return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,ink=css('--ink'),ball=css('--ball'),acc=css('--acc'),mut=css('--mut');
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=ink;x.lineWidth=2;
+ function ln(a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
+ if(k==='pgy'){var L=20+v('pgye')*1.2;ln(W/2-L/2,H-18,W/2+L/2,H-18,ball,4);x.fillText('رانش E×B',W/2,H-28);if(n===4)x.fillText('زاویهٔ گام: '+fa(al()*180/Math.PI,0)+'°',W/2,18)}
+ else if(k==='pos'){x.fillStyle=css('--panel');x.fillRect(0,0,W,30);x.fillStyle=ink;x.fillText(fw()>fp()?'موج رادیویی عبور می‌کند ←':'موج رادیویی بازمی‌تابد',W/2,20);var y=H-14,ok=fw()>fp();x.strokeStyle=ball;x.beginPath();for(var i=ok?8:W*0.5;i<W-8;i+=3)x.lineTo(i,y+9*Math.sin(i*0.15+performance.now()/150));x.stroke()}
+ else if(k==='pdb'){if(n===4){x.fillStyle=css('--panel');x.fillRect(0,H-70,W,70);ln(20,H-10,W-20,H-10,mut,1);x.strokeStyle=ball;x.beginPath();for(var j=0;j<=100;j++)x.lineTo(20+j/100*(W-40),H-10-55*Math.exp(-j/20));x.stroke();var r=v('pdbr');x.fillStyle=acc;x.beginPath();x.arc(20+r/5*(W-40),H-10-55*Math.exp(-r),5,0,7);x.fill();x.fillStyle=ink;x.fillText('افت پتانسیل پوشیده',W/2,H-56)}else x.fillText('برخوردها مسیر الکترون را عوض می‌کنند',W/2,18)}
+ else{var t=tk(),m=Math.max(t.P,t.loss,1);x.fillStyle=css('--panel');x.fillRect(0,H-66,W,66);[[t.P,'همجوشی',ball],[t.a,'آلفا',acc],[t.loss,'اتلاف',mut]].forEach(function(b,i){var y=H-62+i*21;x.fillStyle=b[2];x.fillRect(12,y,(W-110)*b[0]/m,14);x.fillStyle=ink;x.fillText(b[1],W-45,y+12)})}
+ x.restore()}
+})();
 var NMAP={};[].forEach.call($('labsel').options,function(o){NMAP[o.value]=o.textContent});
 function buildLab(cat){var cur=$('labsel').value,h='';CATS.forEach(function(g){if(cat!=='all'&&cat!==g[0])return;h+='<optgroup label="'+g[0]+'">'+g[1].map(function(k){return '<option value="'+k+'">'+NMAP[k]+'</option>'}).join('')+'</optgroup>'});$('labsel').innerHTML=h;var ok=[].some.call($('labsel').options,function(o){return o.value===cur});if(ok)$('labsel').value=cur}
 $('catsel').innerHTML='<option value="all">همهٔ شاخه‌ها ('+fa(labs.length,0)+' آزمایش)</option>'+CATS.map(function(g){return '<option value="'+g[0]+'">'+g[0]+' ('+fa(g[1].length,0)+')</option>'}).join('');
