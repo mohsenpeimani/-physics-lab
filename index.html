@@ -2853,6 +2853,116 @@ btn('rgo','بازنشانی',function(){RS.run=false;RS.q=0});
 btn('ego','توقف',function(){if(ES.on)$('ego').click()});
 btn('ego','بازنشانی',function(){if(ES.on)$('ego').click();[].forEach.call($('lab-ele').querySelectorAll('.ctl input,.ctl select'),function(e){if(e.id.indexOf('lv-')!==0&&DEF[e.id]!==undefined){e.value=DEF[e.id];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});repUpdate(true)});
 })();
+(function(){
+function v(id){return +$(id).value}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var KEYS=['lsa','lsp','lsc','lsb'],NAMES=['گسیل خودبه‌خودی و القایی','دمش و آستانهٔ لیزر','مُدهای کاواک','واگرایی و کانون‌کردن پرتو'];
+var CTL={lsa:rg('lsal','طول موج نور (nm)',400,700,5,635),lsp:rg('lsppw','توان دمش (W)',0,20,0.5,8),lsc:rg('lsclen','طول کاواک (cm)',5,100,1,30),lsb:rg('lsbw','شعاع کمر پرتو w₀ (mm)',0.2,5,0.1,1)+rg('lsbz','فاصله (m)',1,100,1,10)};
+var OUT={lsa:['انرژی فوتون','بسامد نور','اتم‌های هنوز برانگیخته'],lsp:['وضعیت','توان خروجی لیزر','توان آستانه'],lsc:['فاصلهٔ مُدها','تعداد مُدهای فعال','زمان رفت و برگشت'],lsb:['شعاع لکه در فاصله','زاویهٔ واگرایی','طول ریلی']};
+var HINT={lsa:'اتم برانگیخته فوتون می‌فرستد و به تراز پایین برمی‌گردد (زمان نمایشی کند شده).',lsp:'بالای آستانه، نور میان دو آینه تقویت می‌شود.',lsc:'فقط بسامدهایی می‌مانند که موج ایستاده بسازند.',lsb:'هرگز به پرتو لیزر یا بازتاب آن نگاه نکنید.'};
+var TXT={lsa:['گسیل نور از اتم دو ترازی بررسی می‌شود.','آشنایی با پایهٔ کار لیزر.','لیزر، ساعت اتمی و تقویت‌کنندهٔ فیبر نوری.'],lsp:['رابطهٔ توان دمش و خروجی یک لیزر ساده بررسی می‌شود.','درک آستانه و وارونی جمعیت.','طراحی لیزرهای برش و پزشکی.'],lsc:['بسامدهای مجاز میان دو آینه محاسبه می‌شود.','آشنایی با مُدهای طولی.','مخابرات نوری و لیزرهای پالسی فوق‌کوتاه.'],lsb:['پهن شدن و کانون شدن پرتو گاوسی محاسبه می‌شود.','درک محدودیت پراش.','مسافت‌سنجی، برش و جراحی لیزری.']};
+var H_=6.626e-34,C=2.998e8,KB=1.381e-23;
+function nu(){return C/(v('lsal')*1e-9)}
+function pm(){var R=v('lspr')/100,d=-Math.log(R)+2*v('lspa')*v('lspl')/100,th=10*d,sl=0.45*(-Math.log(R))/d,P=sl*Math.max(0,v('lsppw')-th);return{d:d,th:th,sl:sl,P:P,g:d/(2*v('lspl')/100)}}
+function cv_(){var L=v('lsclen')/100,df=C/(2*L),N=Math.max(1,Math.floor(v('lscbw')*1e9/df)+1),R=v('lscr')/100;return{L:L,df:df,N:N,F:Math.PI*Math.sqrt(R)/(1-R)}}
+function bm(){var w0=v('lsbw')/1000,l=v('lsbl')*1e-9,M=v('lsbm'),th=M*l/(Math.PI*w0),zr=Math.PI*w0*w0/(M*l),z=v('lsbz'),w=w0*Math.sqrt(1+Math.pow(z/zr,2)),f=v('lsbf')/1000,wf=M*l*f/(Math.PI*w0);return{w0:w0,th:th,zr:zr,w:w,wf:wf,dof:2*Math.PI*wf*wf/(M*l),I:2*v('lsbp')/1000/(Math.PI*w*w),If:2*v('lsbp')/1000/(Math.PI*wf*wf)}}
+function si(x,u){var p=[[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']],i=0;if(!x)return '۰ '+u;while(i<p.length-1&&Math.abs(x)<p[i][0])i++;return fa(x/p[i][0],2)+' '+p[i][1]+u}
+function calc(k){var t=SIM.t();
+ if(k==='lsa')return{in:[],out:[fa(H_*nu()/1.602e-19,2)+' eV',fa(nu()/1e12,0)+' THz',fa(100*Math.exp(-t/(v('lsat')/3)),0)+'٪']};
+ if(k==='lsp'){var p=pm();return{in:[],out:[v('lsppw')>p.th?'لیزر روشن':'زیر آستانه',fa(p.P,2)+' W',fa(p.th,2)+' W']}}
+ if(k==='lsc'){var c=cv_();return{in:[],out:[si(c.df,'Hz'),fa(c.N,0),si(2*c.L/C,'s')]}}
+ var b=bm();return{in:[],out:[si(b.w,'m'),si(b.th,'rad'),si(b.zr,'m')]}}
+var nav=document.querySelector('.tabs'),sel=$('labsel'),anchor=$('lab-ehl');
+KEYS.forEach(function(k,i){
+ var s=document.createElement('section');s.className='lab';s.id='lab-'+k;s.hidden=true;
+ s.innerHTML='<div class="stage"><canvas id="'+k+'cv"></canvas><div class="hint">'+HINT[k]+'</div></div><div class="live">'+OUT[k].map(function(n,j){return '<div><span>'+n+'</span><b id="'+k+j+'"></b></div>'}).join('')+'</div><div class="ctl">'+CTL[k]+'</div>';
+ anchor.parentNode.insertBefore(s,anchor.nextSibling);anchor=s;
+ var t=document.createElement('button');t.id='tab-'+k;t.setAttribute('role','tab');nav.appendChild(t);t.addEventListener('click',function(){show(k)});
+ var o=document.createElement('option');o.value=k;o.textContent=NAMES[i];sel.appendChild(o);
+ labs.push(k);CVID[k]=k+'cv';LV[k]={};LVL[k]=2;
+ [].forEach.call(s.querySelectorAll('input'),function(e){LV[k][e.id]=1;DEF[e.id]=e.value});
+ LV[k][k+'0']=1;LV[k][k+'1']=1;LV[k][k+'2']=2;
+  addUI(k);
+ REP[k]=function(){var c=calc(k),x=TXT[k];return{t:NAMES[i],d:x[0],g:x[1],i:[],o:c.out.map(function(q,j){return[j<2?1:2,OUT[k][j],q]}),c:[[1,x[3]]],a:x[2]}};
+ EDU[k]=[['در زندگی روزمره','بارکدخوان، چاپگر لیزری و اینترنت فیبر نوری از لیزر استفاده می‌کنند.'],['در صنعت و فناوری',TXT[k][2]],['در جهان هستی','گسیل القایی به صورت طبیعی در برخی ابرهای گازی فضا (میزرها) رخ می‌دهد.']];
+});
+
+function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function ln(x,a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
+function col(w){return 'hsl('+Math.max(0,Math.min(270,(700-w)*0.9))+',90%,50%)'}
+function frame(){var T=SIM.t();
+ KEYS.forEach(function(k){
+  if($('lab-'+k).hidden)return;
+  [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
+  calc(k).out.forEach(function(q,j){$(k+j).textContent=q});
+  var f=fitC($(k+'cv'));if(!f)return;var x=f.x,W=f.w,H=f.h,ink=css('--ink'),mut=css('--mut'),acc=css('--acc'),ball=css('--ball'),i;x.font='13px Tahoma';x.textAlign='center';
+  if(k==='lsa'){var lc=col(v('lsal')),tau=v('lsat')/3;ln(x,20,H*0.3,W-20,H*0.3,ink);ln(x,20,H*0.75,W-20,H*0.75,ink);for(i=0;i<12;i++){var px=35+i*(W-70)/11,te=-tau*Math.log((i*0.618+0.05)%1),done=T>te;dot(x,px,done?H*0.75-7:H*0.3-7,7,done?mut:ball);if(done&&T-te<2){var y=H*0.6-(T-te)*H*0.3;x.strokeStyle=lc;x.lineWidth=2;x.beginPath();for(var j=0;j<30;j+=2)x.lineTo(px+4*Math.sin(j*0.8),y+j);x.stroke()}}x.fillStyle=ink;x.fillText('تراز برانگیخته',W/2,H*0.3-22);x.fillText('تراز پایه',W/2,H*0.75+20)}
+  else if(k==='lsp'){var p=pm(),n=Math.round(Math.min(40,p.P*8));ln(x,30,H*0.25,30,H*0.75,ink,8);ln(x,W-55,H*0.25,W-55,H*0.75,mut,6);for(i=0;i<n;i++){var u=(i*0.137+T*0.9)%2;dot(x,36+(u<1?u:2-u)*(W-98),H*0.32+((i*0.618)%1)*H*0.36,4,ball)}if(n)ln(x,W-52,H/2,W-8,H/2,ball,Math.min(10,2+p.P));for(i=0;i<Math.round(v('lsppw'));i++){var yy=(T*60+i*31)%(H*0.18);dot(x,50+(i*(W-130)/20),H*0.06+yy,3,acc)}x.fillStyle=ink;x.fillText('آینهٔ کامل ← → آینهٔ خروجی',W/2,H-10)}
+  else if(k==='lsc'){var c=cv_(),show=Math.min(c.N,60),bw=W-40;x.strokeStyle=mut;x.beginPath();for(i=0;i<=100;i++){var u2=i/100*2-1;x.lineTo(20+i/100*bw,H*0.85-H*0.6*Math.exp(-u2*u2*2.77))}x.stroke();for(i=0;i<show;i++){var u3=show>1?i/(show-1)*2-1:0,h=H*0.6*Math.exp(-u3*u3*2.77)*(T?0.85+0.15*Math.sin(T*5+i*1.7):1);ln(x,20+(u3+1)/2*bw,H*0.85,20+(u3+1)/2*bw,H*0.85-h,acc,2)}x.fillStyle=ink;x.fillText(c.N>60?'۶۰ مُد از '+fa(c.N,0):'مُدها زیر منحنی بهره',W/2,H*0.95)}
+  else{var b=bm(),lc2=col(v('lsbl')),h0=6+v('lsbw')*4,h1=Math.min(H*0.42,h0*b.w/b.w0);x.globalAlpha=0.3;x.fillStyle=lc2;x.beginPath();x.moveTo(30,H/2-h0);x.lineTo(W-20,H/2-h1);x.lineTo(W-20,H/2+h1);x.lineTo(30,H/2+h0);x.fill();x.globalAlpha=1;x.fillStyle=mut;x.fillRect(8,H/2-22,22,44);for(i=0;i<14;i++){var s=(T*0.6+i/14)%1;dot(x,30+s*(W-50),H/2+((i*0.618)%1*2-1)*(h0+(h1-h0)*s)*0.8,3,lc2)}x.fillStyle=ink;x.fillText('لیزر',24,H/2+40)}
+ });
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+CATS.push(['فیزیک لیزر',KEYS]);
+var X={
+lsa:{inp:{lsal:1},add:[[2,'lsat','طول عمر تراز برانگیخته (ns)',1,30,1,10],[3,'lsaT','دمای محیط (K)',300,10000,100,3000]],
+ out:[[1,'انرژی فوتون'],[2,'بسامد نور'],[2,'اتم‌های هنوز برانگیخته'],
+ [3,'نسبت جمعیت گرمایی N₂/N₁',function(){return Math.exp(-H_*nu()/(KB*v('lsaT'))).toExponential(2)}],
+ [3,'نسبت گسیل القایی به خودبه‌خودی',function(){return (1/(Math.exp(H_*nu()/(KB*v('lsaT')))-1)).toExponential(2)}],
+ [4,'ضریب اینشتین A',function(){return (1/(v('lsat')*1e-9)).toExponential(2)+' s⁻¹'}],
+ [4,'پهنای طبیعی خط',function(){return si(1/(2*Math.PI*v('lsat')*1e-9),'Hz')}],
+ [4,'سطح مقطع بیشینهٔ آرمانی λ²/2π',function(){return (Math.pow(v('lsal')*1e-9,2)/(2*Math.PI)).toExponential(2)+' m²'}]],
+ goal:['رنگ نور را تغییر بده و انرژی فوتون را ببین.','طول عمر را تغییر بده و اجرا کن تا واپاشی را ببینی.','ببین چرا در تعادل گرمایی لیزر ساخته نمی‌شود.','ضرایب گسیل و پهنای خط را بسنج.'],
+ calc:['طول موج کوتاه‌تر، انرژی بیشتر','E = hc/λ و N(t) = N₀ e^(−t/τ)','N₂/N₁ = e^(−hν/kT) و القایی/خودبه‌خودی = 1/(e^(hν/kT)−1)','A = 1/τ، Δν = 1/(2πτ) و σ = λ²/2π (دو تراز آرمانی)']},
+lsp:{inp:{lsppw:1},add:[[2,'lspr','بازتاب آینهٔ خروجی (٪)',50,99,1,90],[3,'lspa','اتلاف داخلی (1/m)',0.1,2,0.1,0.5],[3,'lspl','طول محیط فعال (cm)',1,30,1,10],[4,'lspq','بازده برقی دیود دمش (٪)',20,70,5,50]],
+ out:[[1,'وضعیت'],[1,'توان خروجی لیزر'],[2,'توان آستانه'],
+ [2,'بازده شیب',function(){return fa(pm().sl*100,1)+'٪'}],
+ [3,'بهرهٔ آستانه',function(){return fa(pm().g,2)+' 1/m'}],
+ [3,'اتلاف کل رفت و برگشت',function(){return fa(pm().d,3)}],
+ [4,'بازده برق به نور',function(){var i=v('lsppw')/(v('lspq')/100);return i?fa(pm().P/i*100,1)+'٪':'—'}],
+ [4,'توان برقی مصرفی',function(){return fa(v('lsppw')/(v('lspq')/100),1)+' W'}],
+ [4,'حد کوانتومی (دمش ۸۰۸، خروجی ۱۰۶۴ nm)',function(){return fa(808/1064*100,1)+'٪'}]],
+ goal:['توان دمش را بالا ببر تا لیزر روشن شود.','اثر آینهٔ خروجی بر آستانه و شیب را بررسی کن.','اتلاف و بهرهٔ لازم را تحلیل کن.','بازده کل دستگاه را ارزیابی کن.'],
+ calc:['زیر آستانه خروجی لیزری نداریم','P خروجی = η (P دمش − P آستانه)','g = α + ln(1/R)/(2L)؛ آستانه متناسب با −ln R + 2αL (ضریب ۱۰ W فرضی)','بازده برقی = P خروجی / P برق؛ مدل ساده و آموزشی']},
+lsc:{inp:{lsclen:1},add:[[2,'lscbw','پهنای بهره (GHz)',0.5,100,0.5,5],[3,'lscr','بازتاب آینه‌ها (٪)',50,99,1,95]],
+ out:[[1,'فاصلهٔ مُدها'],[2,'تعداد مُدهای فعال'],[1,'زمان رفت و برگشت'],
+ [3,'ظرافت کاواک (Finesse)',function(){return fa(cv_().F,1)}],
+ [3,'پهنای هر مُد',function(){var c=cv_();return si(c.df/c.F,'Hz')}],
+ [4,'کوتاه‌ترین پالس قفل‌مُد (تقریبی)',function(){return cv_().N>1?si(0.44/(v('lscbw')*1e9),'s'):'یک مُد؛ پالس ندارد'}],
+ [4,'آهنگ تکرار پالس',function(){return si(cv_().df,'Hz')}],
+ [4,'توان اوج نسبت به میانگین (تقریبی)',function(){return fa(cv_().N,0)+' برابر'}]],
+ goal:['طول کاواک را تغییر بده و فاصلهٔ مُدها را ببین.','اثر پهنای بهره بر تعداد مُدها را بررسی کن.','کیفیت آینه و تیزی مُدها را تحلیل کن.','ساخت پالس فوق‌کوتاه با قفل مُد را بسنج.'],
+ calc:['کاواک بلندتر، مُدهای نزدیک‌تر','Δν = c/2L و N ≈ بهره/Δν + 1','F = π√R/(1−R) و δν = Δν/F','τ ≈ 0.44/پهنای بهره (پالس گاوسی) و اوج/میانگین ≈ N']},
+lsb:{inp:{lsbw:1,lsbz:1},add:[[2,'lsbl','طول موج (nm)',400,1600,5,635],[3,'lsbp','توان لیزر (mW)',0.5,100,0.5,1],[3,'lsbm','کیفیت پرتو M²',1,5,0.1,1],[4,'lsbf','فاصلهٔ کانونی عدسی (mm)',10,500,5,100]],
+ out:[[1,'شعاع لکه در فاصله'],[2,'زاویهٔ واگرایی'],[2,'طول ریلی'],
+ [3,'شدت روی محور در فاصله',function(){return fa(bm().I,1)+' W/m²'}],
+ [3,'قطر لکه در فاصله',function(){return si(2*bm().w,'m')}],
+ [4,'شعاع لکهٔ کانونی',function(){return si(bm().wf,'m')}],
+ [4,'عمق کانون',function(){return si(bm().dof,'m')}],
+ [4,'شدت در کانون',function(){return si(bm().If,'W/m²')}]],
+ goal:['فاصله و اندازهٔ پرتو را تغییر بده.','اثر طول موج بر واگرایی را بررسی کن.','شدت و کیفیت پرتو را تحلیل کن.','کانون کردن پرتو با عدسی را بسنج.'],
+ calc:['پرتو در فاصلهٔ دور پهن‌تر می‌شود','θ = M²λ/(πw₀)، z_R = πw₀²/(M²λ) و w = w₀√(1+(z/z_R)²)','I = 2P/(πw²)','w کانون ≈ M²λf/(πw₀) (عدسی در کمر پرتو، وقتی z_R ≫ f)']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+})();
 var SIM={s:{},last:0,
  cur:function(){for(var i=0;i<SIM.keys.length;i++){var e=$('lab-'+SIM.keys[i]);if(e&&!e.hidden)return SIM.keys[i]}return null},
  st:function(k){return SIM.s[k]||(SIM.s[k]={run:false,t:0})},
@@ -2860,10 +2970,10 @@ var SIM={s:{},last:0,
  t:function(){var k=SIM.cur();return k?SIM.st(k).t:0},
  keys:[]};
 (function(){
-var NEW='tdl lcn ren gtd nrn psl arm dfs nlg nlz ndp nvp akp abb atr ahb pgy pos pdb ptk gsw gep ggr gmg esp ewt ehy ehl fph fbv fto tcn tex wst wbt oyg omr ecl'.split(' ');
+var NEW='tdl lcn ren gtd nrn psl arm dfs nlg nlz ndp nvp akp abb atr ahb pgy pos pdb ptk gsw gep ggr gmg esp ewt ehy ehl fph fbv fto tcn tex wst wbt oyg omr ecl lsa lsp lsc lsb'.split(' ');
 var FIRE={tdl:'شلیک فضاپیما',lcn:'شلیک فضاپیما',pgy:'شلیک ذره',fto:'شلیک آب',gsw:'ایجاد زلزله'};
 /* آزمایش‌های ایستا: اجرا، یک ورودی اصلی را پیوسته تغییر می‌دهد */
-var SWEEP={lcn:'lcb',ren:'reb',arm:'arm_m',nlg:'nlgr',abb:'abbt',gep:'gepx',ggr:'ggrd',gmg:'gmgl',tex:'text',oyg:'oygd',omr:'omrp',ecl:'eclr'};
+var SWEEP={lcn:'lcb',ren:'reb',arm:'arm_m',nlg:'nlgr',abb:'abbt',gep:'gepx',ggr:'ggrd',gmg:'gmgl',tex:'text',oyg:'oygd',omr:'omrp',ecl:'eclr',lsc:'lsclen'};
 SIM.keys=NEW;
 function fire(e,n){e.dispatchEvent(new Event(n,{bubbles:true}))}
 NEW.forEach(function(k){
