@@ -1578,7 +1578,7 @@ KEYS.forEach(function(k,i){
 function ship(x,px,py,w,col){x.fillStyle=col;x.beginPath();x.moveTo(px,py-14);x.lineTo(px+w*0.75,py-14);x.lineTo(px+w,py);x.lineTo(px+w*0.75,py+14);x.lineTo(px,py+14);x.closePath();x.fill()}
 function clock(x,cx,cy,r,a,ink,col){x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+r*0.8*Math.sin(a),cy-r*0.8*Math.cos(a));x.stroke()}
 var last=0;
-function frame(ts){var dt=Math.min(0.05,(ts-last)/1000);last=ts;T+=dt;
+function frame(ts){var dt=Math.min(0.05,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -1640,7 +1640,7 @@ $('zzbi').addEventListener('change',function(){var d={K:[5,140],Na:[145,12],Cl:[
 function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
 function line(x,a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
 var last=0;
-function frame(ts){var dt=Math.min(0.05,(ts-last)/1000);last=ts;T+=dt;
+function frame(ts){var dt=Math.min(0.05,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -1650,7 +1650,7 @@ function frame(ts){var dt=Math.min(0.05,(ts-last)/1000);last=ts;T+=dt;
   if(k==='nrn'){line(x,W/2,10,W/2,H-35,mut,10);[[c.o,0],[c.c,W/2+8]].forEach(function(s){for(var i=0;i<Math.ceil(s[0]/3);i++)dot(x,s[1]+10+((i*0.618)%1)*(W/2-28)+3*Math.sin(T*3+i),20+((i*0.414+0.1)%1)*(H-65)+3*Math.cos(T*2+i),4,s[1]?ball:acc)});x.fillStyle=ink;x.fillText('بیرون',W/4,H-12);x.fillText('درون',W*0.75,H-12)}
   else if(k==='psl'){var R=c.r*1000*18;line(x,0,H/2-R,W,H/2-R,ink,3);line(x,0,H/2+R,W,H/2+R,ink,3);for(i=0;i<36;i++){var u=((i*0.618)%1)*1.8-0.9,sp=(1-u*u)*Math.min(400,c.s*300);dot(x,(i*47+T*sp)%W,H/2+u*R,Math.min(5,R*0.2),ball)}}
   else if(k==='arm'){var ex=40,ey=H*0.65,px=(W-80)/0.4,hx=ex+c.L*px,mx=ex+c.d*px;line(x,ex,ey,ex+10,30,mut,14);line(x,ex,ey,hx,ey,ink,12);line(x,mx,ey,ex+10,45,ball,7);dot(x,ex,ey,11,acc);var s=10+c.m*1.8;x.fillStyle=acc;x.fillRect(hx-s/2,ey+7,s,s);x.fillStyle=ink;x.fillText('آرنج',ex,ey+28);x.fillText('عضله',mx+45,H*0.3)}
-  else{var amp=Math.min(14,Math.sqrt(c.D*1e12)*0.8);if(!P.length)for(i=0;i<60;i++)P.push([0.5,0.5]);P.forEach(function(q,n){q[0]+=(Math.random()-0.5)*amp/W;q[1]+=(Math.random()-0.5)*amp/H;if(q[0]<0.02||q[0]>0.98||q[1]<0.03||q[1]>0.97){q[0]=0.5;q[1]=0.5}dot(x,q[0]*W,q[1]*H,4,n%2?acc:ball)})}
+  else{var amp=Math.min(14,Math.sqrt(c.D*1e12)*0.8);if(!SIM.t())P.length=0;if(!P.length)for(i=0;i<60;i++)P.push([0.5,0.5]);P.forEach(function(q,n){if(dt){q[0]+=(Math.random()-0.5)*amp/W;q[1]+=(Math.random()-0.5)*amp/H}if(q[0]<0.02||q[0]>0.98||q[1]<0.03||q[1]>0.97){q[0]=0.5;q[1]=0.5}dot(x,q[0]*W,q[1]*H,4,n%2?acc:ball)})}
  });
  requestAnimationFrame(frame)}
 var P=[];requestAnimationFrame(frame);
@@ -1713,11 +1713,11 @@ KEYS.forEach(function(k,i){
 });
 function path(x,pts,X,Y,col,w){x.strokeStyle=col;x.lineWidth=w;x.beginPath();pts.forEach(function(p){x.lineTo(X(p),Y(p))});x.stroke()}
 var last=0;
-function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000)*SIM.on();last=ts;
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
-  if(k!=='nlg')step(k,dt);
+  if(k!=='nlg'&&dt)step(k,dt);
   var c=calc(k);c.out.forEach(function(q,j){$(k+j).textContent=q});
   var f=fitC($(k+'cv'));if(!f)return;var x=f.x,W=f.w,H=f.h,ink=css('--ink'),mut=css('--mut'),acc=css('--acc'),ball=css('--ball'),s=c.s,i;
   if(k==='nlg'){var h=H*0.66,X=function(r){return 8+(r-2.5)/1.5*(W-16)};
@@ -1774,7 +1774,7 @@ KEYS.forEach(function(k,i){
 });
 function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
 var last=0;
-function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;M+=dt*1.2/Math.sqrt(Math.pow(v('akpa'),3)/v('akpm'));
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();M=SIM.t()*1.2/Math.sqrt(Math.pow(v('akpa'),3)/v('akpm'));
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -1832,7 +1832,7 @@ KEYS.forEach(function(k,i){
 });
 function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
 var last=0;
-function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -1886,7 +1886,7 @@ KEYS.forEach(function(k,i){
 function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
 function circ(x,px,py,r,col){x.strokeStyle=col;x.beginPath();x.arc(px,py,Math.max(0,r),0,7);x.stroke()}
 var last=0;
-function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -1908,7 +1908,7 @@ CATS.push(['ژئوفیزیک',KEYS]);
 (function(){
 var KEYS=['esp','ewt','ehy','ehl'],NAMES=['پنل خورشیدی','توربین بادی','نیروگاه آبی','اتلاف گرما در ساختمان'];
 function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
-var CTL={esp:rg('espg','تابش خورشید (W/m²)',100,1100,50,800)+rg('espa','مساحت پنل (m²)',1,50,1,10)+rg('espe','بازده پنل (٪)',10,25,1,20)+rg('espq','زاویهٔ تابش با عمود (درجه)',0,85,5,0),
+var CTL={esp:rg('espi','تابش خورشید (W/m²)',100,1100,50,800)+rg('espa','مساحت پنل (m²)',1,50,1,10)+rg('espe','بازده پنل (٪)',10,25,1,20)+rg('espq','زاویهٔ تابش با عمود (درجه)',0,85,5,0),
 ewt:rg('ewtv','سرعت باد (m/s)',1,25,0.5,8)+rg('ewtr','طول پره (m)',1,80,1,40)+rg('ewtc','ضریب توان Cp',0.1,0.55,0.01,0.45),
 ehy:rg('ehyh','ارتفاع ریزش آب (m)',5,200,5,80)+rg('ehyq','دبی آب (m³/s)',1,500,1,50)+rg('ehye','بازده (٪)',60,95,1,90),
 ehl:rg('ehla','مساحت دیوار و پنجره (m²)',20,400,10,120)+rg('ehlu','ضریب انتقال گرما U (W/m²K)',0.2,5.8,0.1,1.5)+rg('ehli','دمای داخل (°C)',16,28,1,21)+rg('ehlo','دمای بیرون (°C)',-30,15,1,0)};
@@ -1923,7 +1923,7 @@ function v(id){return +$(id).value}
 function pw(w){return w>=1e9?fa(w/1e9,2)+' GW':w>=1e6?fa(w/1e6,2)+' MW':w>=1e3?fa(w/1e3,2)+' kW':fa(w,0)+' W'}
 function en(wh){return wh>=1e9?fa(wh/1e9,1)+' GWh':wh>=1e6?fa(wh/1e6,1)+' MWh':fa(wh/1e3,1)+' kWh'}
 function calc(k){
- if(k==='esp'){var g=v('espg'),a=v('espa'),e=v('espe'),q=v('espq'),P=g*a*e/100*Math.cos(q*Math.PI/180);return{q:q,g:g,in:[['تابش',fa(g,0)+' W/m²'],['مساحت',fa(a,0)+' m²'],['بازده',fa(e,0)+'٪'],['زاویه',fa(q,0)+'°']],out:[pw(P),en(P*5),fa(Math.floor(P/10),0)+' عدد']}}
+ if(k==='esp'){var g=v('espi'),a=v('espa'),e=v('espe'),q=v('espq'),P=g*a*e/100*Math.cos(q*Math.PI/180);return{q:q,g:g,in:[['تابش',fa(g,0)+' W/m²'],['مساحت',fa(a,0)+' m²'],['بازده',fa(e,0)+'٪'],['زاویه',fa(q,0)+'°']],out:[pw(P),en(P*5),fa(Math.floor(P/10),0)+' عدد']}}
  if(k==='ewt'){var u=v('ewtv'),r=v('ewtr'),c=v('ewtc'),Pa=0.5*1.225*Math.PI*r*r*u*u*u,on=u>=3;return{u:u,on:on,in:[['سرعت باد',fa(u,1)+' m/s'],['طول پره',fa(r,0)+' m'],['Cp',fa(c,2)]],out:[pw(on?Pa*c:0),pw(Pa),fa(on?7*u:0,0)+' m/s']}}
  if(k==='ehy'){var h=v('ehyh'),Q=v('ehyq'),n=v('ehye'),P2=1000*9.81*Q*h*n/100;return{h:h,Q:Q,in:[['ارتفاع',fa(h,0)+' m'],['دبی',fa(Q,0)+' m³/s'],['بازده',fa(n,0)+'٪']],out:[pw(P2),fa(Math.sqrt(2*9.81*h),1)+' m/s',en(P2*8760)]}}
  var A=v('ehla'),U=v('ehlu'),ti=v('ehli'),to=v('ehlo'),W=U*A*(ti-to);
@@ -1946,7 +1946,7 @@ KEYS.forEach(function(k,i){
 function ln(x,a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
 function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
 var last=0,ang=0;
-function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;ang+=dt*(v('ewtv')>=3?v('ewtv')*0.3:0);
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();ang=SIM.t()*(v('ewtv')>=3?v('ewtv')*0.3:0);
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -2021,7 +2021,7 @@ function arr(x,a,b,c,d,col){ln(x,a,b,c,d,col,3);var t=Math.atan2(d-b,c-a);ln(x,c
 function curve(x,W,fn,col){x.strokeStyle=col;x.lineWidth=2;x.beginPath();for(var i=10;i<=W-10;i+=1.5)x.lineTo(i,fn((i-10)/(W-20)));x.stroke()}
 function rgbL(w){return 'hsl('+Math.max(0,Math.min(270,(700-w)*0.9))+',90%,50%)'}
 var last=0,part=0;
-function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;
+function frame(ts){var dt=Math.min(0.033,(ts-last)/1000)*SIM.on();last=ts;T=SIM.t();
  KEYS.forEach(function(k){
   if($('lab-'+k).hidden)return;
   [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
@@ -2029,7 +2029,7 @@ function frame(ts){var dt=Math.min(0.033,(ts-last)/1000);last=ts;T+=dt;
   var f=fitC($(k+'cv'));if(!f)return;var x=f.x,W=f.w,H=f.h,ink=css('--ink'),mut=css('--mut'),acc=css('--acc'),ball=css('--ball'),i,cx=W/2,cy=H/2;
   x.font='13px Tahoma';x.textAlign='center';
   if(k==='fph'){var w1=20+c.a,w2=60+c.b/10,y=H*0.55+6*Math.sin(T*2);x.fillStyle=acc;x.globalAlpha=0.35;x.fillRect(40,y,w1,H-30-y);x.fillRect(W-40-w2,H*0.45,w2,H*0.55-30);x.fillRect(40,H-60,W-80,30);x.globalAlpha=1;x.fillStyle=ink;x.fillRect(40,y-10,w1,10);x.fillRect(W-40-w2,H*0.45-10,w2,10);arr(x,40+w1/2,y-70,40+w1/2,y-14,ball);arr(x,W-40-w2/2,H*0.45-14,W-40-w2/2,35,ball)}
-  else if(k==='fbv'){var h1=c.d1*9,h2=c.d2*9,half=function(u){var s=Math.max(0,1-Math.abs(u-0.5)*4);return (h1-(h1-h2)*Math.min(1,s*1.6))/2};curve(x,W,function(u){return cy-half(u)},ink);curve(x,W,function(u){return cy+half(u)},ink);part+=dt*c.v1*0.08;for(i=0;i<30;i++){var u=(part+i/30)%1,lane=((i*0.618)%1-0.5)*1.6;var uu=u-(h1/h2-1)*0.03*Math.sin(2*Math.PI*u);dot(x,10+uu*(W-20),cy+lane*half(uu),3,ball)}}
+  else if(k==='fbv'){var h1=c.d1*9,h2=c.d2*9,half=function(u){var s=Math.max(0,1-Math.abs(u-0.5)*4);return (h1-(h1-h2)*Math.min(1,s*1.6))/2};curve(x,W,function(u){return cy-half(u)},ink);curve(x,W,function(u){return cy+half(u)},ink);part=SIM.t()*c.v1*0.08;for(i=0;i<30;i++){var u=(part+i/30)%1,lane=((i*0.618)%1-0.5)*1.6;var uu=u-(h1/h2-1)*0.03*Math.sin(2*Math.PI*u);dot(x,10+uu*(W-20),cy+lane*half(uu),3,ball)}}
   else if(k==='fto'){var sc=Math.min((H-40)/5,(W-90)/5.2),base=H-20,tx=60;x.fillStyle=acc;x.globalAlpha=0.35;x.fillRect(10,base-c.h*sc,50,c.h*sc);x.globalAlpha=1;ln(x,tx,base-5*sc,tx,base,ink,4);ln(x,0,base,W,base,ink);var yy=base-c.y*sc;x.strokeStyle=ball;x.lineWidth=3;x.beginPath();for(i=0;i<=40;i++){var s=i/40;x.lineTo(tx+s*c.R*sc,yy+s*s*c.y*sc)}x.stroke();var s2=(T*1.3)%1;dot(x,tx+s2*c.R*sc,yy+s2*s2*c.y*sc,5,ball)}
   else if(k==='tcn'){x.fillStyle=ball;x.fillRect(cx-90,20,180,40);x.fillStyle=acc;x.fillRect(cx-90,H-60,180,40);x.fillStyle=ink;x.fillText('منبع گرم',cx,15);x.fillText('منبع سرد',cx,H-6);dot(x,cx,cy,34,mut);for(i=0;i<3;i++){var g=T*3+i*2.09;ln(x,cx,cy,cx+30*Math.cos(g),cy+30*Math.sin(g),ink,3)}arr(x,cx,65,cx,cy-40,ball);arr(x,cx,cy+40,cx,H-66,acc);arr(x,cx+38,cy,cx+40+90*c.e+10,cy,ink);x.fillText('کار',cx+100,cy-10)}
   else if(k==='tex'){var L0=W*0.7,L=L0+c.dL*8000;x.fillStyle=mut;x.globalAlpha=0.4;x.fillRect(30,cy-55,L0,24);x.globalAlpha=1;x.fillStyle=c.c>0?ball:acc;x.fillRect(30,cy+10,L,24);ln(x,30+L0,cy-70,30+L0,cy+50,ink,1);x.fillStyle=ink;x.fillText('پیش از تغییر دما',cx,cy-65);x.fillText('پس از تغییر دما',cx,cy+58)}
@@ -2106,10 +2106,10 @@ Object.keys(X).forEach(function(k){
 /* لایه‌های اضافهٔ نمودار در سطح ۳ و ۴ */
 function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,ink=css('--ink'),ball=css('--ball'),acc=css('--acc');
  x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=ink;x.lineWidth=2;
- if(k==='tdl'){var b=v('tdb');x.fillText('مسافت سفر: '+fa(b*g_(b)*v('tdt'),1)+' سال نوری',W/2,20);if(n===4){x.strokeStyle=ball;for(var i=0;i<4;i++){var r=((performance.now()/25+i*40)%160);x.globalAlpha=1-r/160;x.beginPath();x.arc(W*0.72,H*0.4,46+r*(1-b*0.7),0,7);x.stroke()}}}
+ if(k==='tdl'){var b=v('tdb');x.fillText('مسافت سفر: '+fa(b*g_(b)*v('tdt'),1)+' سال نوری',W/2,20);if(n===4){x.strokeStyle=ball;for(var i=0;i<4;i++){var r=(((SIM.t()*1000)/25+i*40)%160);x.globalAlpha=1-r/160;x.beginPath();x.arc(W*0.72,H*0.4,46+r*(1-b*0.7),0,7);x.stroke()}}}
  else if(k==='lcn'){if(n===4){var a=v('lca')*Math.PI/180,L=55,cx=W*0.82,cy=H*0.5;[[ink,1,0.35],[acc,1/g_(v('lcb')),1]].forEach(function(s){x.strokeStyle=s[0];x.globalAlpha=s[2];x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+L*Math.cos(a)*s[1],cy-L*Math.sin(a));x.stroke()})}x.globalAlpha=1;x.fillText('عرض فضاپیما تغییر نمی‌کند',W/2,H-12)}
  else if(k==='ren'){var b3=v('reb'),top=g_(0.99)-1,X=20+b3*(W-40),Y=H-30-(g_(b3)-1)/top*(H-55);x.setLineDash([3,3]);x.strokeStyle=ball;x.beginPath();x.moveTo(20,Y);x.lineTo(X,Y);x.lineTo(X,H-30);x.stroke();x.fillText('K/mc² = '+fa(g_(b3)-1,3),W/2,40)}
- else{var rs=Math.min(W,H)*0.045,ox=rs*2,oy=H/2;x.setLineDash([4,4]);x.strokeStyle=acc;x.beginPath();x.arc(ox,oy,v('gtr')*rs*1.7,0,7);x.stroke();if(n===4){var t=performance.now()/700;x.setLineDash([]);x.fillStyle=acc;x.beginPath();x.arc(ox+v('gtr')*rs*1.7*Math.cos(Math.sin(t)),oy+v('gtr')*rs*1.7*Math.sin(Math.sin(t)),6,0,7);x.fill()}}
+ else{var rs=Math.min(W,H)*0.045,ox=rs*2,oy=H/2;x.setLineDash([4,4]);x.strokeStyle=acc;x.beginPath();x.arc(ox,oy,v('gtr')*rs*1.7,0,7);x.stroke();if(n===4){var t=(SIM.t()*1000)/700;x.setLineDash([]);x.fillStyle=acc;x.beginPath();x.arc(ox+v('gtr')*rs*1.7*Math.cos(Math.sin(t)),oy+v('gtr')*rs*1.7*Math.sin(Math.sin(t)),6,0,7);x.fill()}}
  x.restore()}
 })();
 (function(){
@@ -2541,10 +2541,348 @@ function draw(k,n){if(n<3&&!(k==='pos'&&n===2))return;var cv=$(k+'cv'),x=cv.getC
  x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=ink;x.lineWidth=2;
  function ln(a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
  if(k==='pgy'){var L=20+v('pgye')*1.2;ln(W/2-L/2,H-18,W/2+L/2,H-18,ball,4);x.fillText('رانش E×B',W/2,H-28);if(n===4)x.fillText('زاویهٔ گام: '+fa(al()*180/Math.PI,0)+'°',W/2,18)}
- else if(k==='pos'){x.fillStyle=css('--panel');x.fillRect(0,0,W,30);x.fillStyle=ink;x.fillText(fw()>fp()?'موج رادیویی عبور می‌کند ←':'موج رادیویی بازمی‌تابد',W/2,20);var y=H-14,ok=fw()>fp();x.strokeStyle=ball;x.beginPath();for(var i=ok?8:W*0.5;i<W-8;i+=3)x.lineTo(i,y+9*Math.sin(i*0.15+performance.now()/150));x.stroke()}
+ else if(k==='pos'){x.fillStyle=css('--panel');x.fillRect(0,0,W,30);x.fillStyle=ink;x.fillText(fw()>fp()?'موج رادیویی عبور می‌کند ←':'موج رادیویی بازمی‌تابد',W/2,20);var y=H-14,ok=fw()>fp();x.strokeStyle=ball;x.beginPath();for(var i=ok?8:W*0.5;i<W-8;i+=3)x.lineTo(i,y+9*Math.sin(i*0.15+(SIM.t()*1000)/150));x.stroke()}
  else if(k==='pdb'){if(n===4){x.fillStyle=css('--panel');x.fillRect(0,H-70,W,70);ln(20,H-10,W-20,H-10,mut,1);x.strokeStyle=ball;x.beginPath();for(var j=0;j<=100;j++)x.lineTo(20+j/100*(W-40),H-10-55*Math.exp(-j/20));x.stroke();var r=v('pdbr');x.fillStyle=acc;x.beginPath();x.arc(20+r/5*(W-40),H-10-55*Math.exp(-r),5,0,7);x.fill();x.fillStyle=ink;x.fillText('افت پتانسیل پوشیده',W/2,H-56)}else x.fillText('برخوردها مسیر الکترون را عوض می‌کنند',W/2,18)}
  else{var t=tk(),m=Math.max(t.P,t.loss,1);x.fillStyle=css('--panel');x.fillRect(0,H-66,W,66);[[t.P,'همجوشی',ball],[t.a,'آلفا',acc],[t.loss,'اتلاف',mut]].forEach(function(b,i){var y=H-62+i*21;x.fillStyle=b[2];x.fillRect(12,y,(W-110)*b[0]/m,14);x.fillStyle=ink;x.fillText(b[1],W-45,y+12)})}
  x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+var RE=6371,ST=[[-120,-80],[130,-60],[0,130]];
+function hy(){return Math.hypot(v('gswd'),v('gswz'))}
+function ds(){return ST.map(function(q){return Math.hypot(v('gepx')-q[0],v('gepy')-q[1])})}
+function km(a){return a.map(function(q){return fa(q,0)}).join('، ')+' km'}
+function ge(){var r=RE-v('ggrd'),P=0,i,n=600,h=(RE-r)*1000/n;
+ function M(q){var c=Math.min(q,3480);return 4/3*Math.PI*1e9*(11000*c*c*c+4500*Math.max(0,q*q*q-3480*3480*3480))}
+ for(i=0;i<n;i++){var q=r+(i+0.5)*h/1000;P+=(q<=3480?11000:4500)*6.674e-11*M(q)/Math.pow(q*1000,2)*h}
+ var c=v('ggrr'),mm=4/3*Math.PI*1e9*(v('ggrc')*c*c*c+4500*(RE*RE*RE-c*c*c));
+ return{r:r,g:r?6.674e-11*M(r)/Math.pow(r*1000,2):0,P:P,M:M(r),ms:mm,gs:6.674e-11*mm/Math.pow(RE*1000,2),rho:mm/(4/3*Math.PI*Math.pow(RE*1000,3))}}
+function mg(){var l=v('gmgl')*Math.PI/180,r=1+v('gmgh')/RE,L=r/Math.pow(Math.cos(l),2),rho=v('gmsn')*1e6*1.6726e-27,mp=Math.pow(2*Math.pow(31e-6,2)/(4e-7*Math.PI*rho*Math.pow(v('gmsv')*1000,2)),1/6);
+ return{Z:62/(2*r*r*r)*2*Math.sin(l)/2*1,L:L,mp:mp,au:Math.acos(Math.sqrt(1/mp))*180/Math.PI,r:r,l:l}}
+var X={
+gsw:{inp:{gswd:1,gswv:2},add:[[3,'gswm','بزرگای زمین‌لرزه M',3,8,0.1,5],[4,'gswz','عمق کانون (km)',0,300,5,30]],
+ out:[[1,'زمان رسیدن P'],[1,'زمان رسیدن S'],[2,'اختلاف S−P'],
+ [3,'انرژی لرزه‌ای تقریبی',function(){return Math.pow(10,1.5*v('gswm')+4.8).toExponential(1)+' J'}],
+ [3,'زمان تقریبی موج سطحی',function(){return fa(v('gswd')/(0.92*v('gswv')/1.73),1)+' s'}],
+ [3,'انرژی نسبت به M=۵',function(){return fa(Math.pow(10,1.5*(v('gswm')-5)),2)+' برابر'}],
+ [4,'فاصله تا کانون',function(){return fa(hy(),0)+' km'}],
+ [4,'زمان S با احتساب عمق',function(){return fa(hy()*1.73/v('gswv'),1)+' s'}],
+ [4,'فرصت هشدار زودهنگام',function(){var t=hy()*1.73/v('gswv')-(Math.hypot(10,v('gswz'))/v('gswv')+3);return t>0?fa(t,1)+' s':'فرصتی نیست'}]],
+ goal:['فاصله را تغییر بده و ببین کدام موج زودتر می‌رسد.','اثر سرعت موج و اختلاف S−P را بررسی کن.','بزرگا، انرژی و موج سطحی را تحلیل کن.','عمق کانون و فرصت هشدار زودهنگام را بسنج.'],
+ calc:['ایستگاه دورتر، رسیدن دیرتر','t = d/v و Vs = Vp/1.73','log E = 1.5M + 4.8 و سرعت موج سطحی ≈ 0.92Vs','فاصلهٔ کانونی = √(d² + h²)؛ هشدار با ایستگاهی در ۱۰ km از مرکز سطحی و ۳ ثانیه پردازش']},
+gep:{inp:{gepx:1,gepy:1},add:[[3,'gperr','خطای خواندن زمان (s)',0,3,0.1,0.5],[4,'gph','عمق کانون (km)',0,200,5,50]],
+ out:[[1,'S−P در ایستگاه الف'],[1,'S−P در ایستگاه ب'],[1,'S−P در ایستگاه ج'],
+ [2,'فاصله تا الف، ب، ج',function(){return km(ds())}],
+ [2,'نزدیک‌ترین ایستگاه',function(){var d=ds();return ['الف','ب','ج'][d.indexOf(Math.min.apply(null,d))]}],
+ [3,'عدم قطعیت هر دایره',function(){return '±'+fa(v('gperr')/(1/3.5-1/6),1)+' km'}],
+ [4,'S−P واقعی با عمق (الف، ب، ج)',function(){return ds().map(function(q){return fa(Math.hypot(q,v('gph'))*(1/3.5-1/6),1)}).join('، ')+' s'}],
+ [4,'خطای شعاع اگر عمق نادیده گرفته شود',function(){return km(ds().map(function(q){return Math.hypot(q,v('gph'))-q}))}],
+ [4,'زمان رسیدن P (الف، ب، ج)',function(){return ds().map(function(q){return fa(Math.hypot(q,v('gph'))/6,1)}).join('، ')+' s'}]],
+ goal:['محل زمین‌لرزه را جابه‌جا کن و تلاقی سه دایره را ببین.','فاصلهٔ هر ایستگاه را از اختلاف زمان به دست آور.','اثر خطای اندازه‌گیری بر دقت مکان‌یابی را بررسی کن.','اثر عمق کانون را بر دایره‌ها تحلیل کن.'],
+ calc:['سه دایره در یک نقطه به هم می‌رسند','d = Δt / (1/Vs − 1/Vp)','عدم قطعیت فاصله = خطای زمان ÷ (1/Vs − 1/Vp)','فاصلهٔ سه‌بعدی = √(d² + h²)؛ مقادیر بالای صفحه عمق را صفر فرض می‌کنند']},
+ggr:{inp:{ggrd:1},add:[[3,'ggrk','جرم جسم آزمون (kg)',1,200,1,70],[4,'ggrc','چگالی هسته در مدل تو (kg/m³)',8000,14000,100,11000],[4,'ggrr','شعاع هسته در مدل تو (km)',2000,4500,20,3480]],
+ out:[[1,'شتاب گرانش g'],[2,'چگالی در این عمق'],[2,'جرم درون این شعاع'],
+ [3,'وزن جسم در این عمق',function(){return fa(v('ggrk')*ge().g,0)+' N'}],
+ [3,'فشار تقریبی در این عمق',function(){return fa(ge().P/1e9,1)+' GPa'}],
+ [3,'سرعت مدار دایره‌ای در این شعاع (فرضی)',function(){var e=ge();return fa(e.r?Math.sqrt(6.674e-11*e.M/(e.r*1000))/1000:0,2)+' km/s'}],
+ [4,'g سطحی در مدل تو',function(){return fa(ge().gs,2)+' m/s²'}],
+ [4,'چگالی میانگین مدل',function(){return fa(ge().rho,0)+' kg/m³'}],
+ [4,'اختلاف با زمین واقعی',function(){return fa((ge().rho/5513-1)*100,1)+'٪'}]],
+ goal:['عمق را تغییر بده و ببین گرانش چه می‌شود.','نقش چگالی و جرم درونی را بررسی کن.','وزن، فشار و سرعت مداری را تحلیل کن.','مدل هسته را تغییر بده تا با چگالی زمین سازگار شود.'],
+ calc:['گرانش در مرکز زمین صفر است','g = G M(r)/r²','P = ∫ρ g dr و v = √(GM(r)/r)','چگالی میانگین = جرم مدل ÷ حجم زمین (مقدار واقعی ≈ ۵۵۱۳)']},
+gmg:{inp:{gmgl:1,gmgh:2},add:[[4,'gmsv','سرعت باد خورشیدی (km/s)',250,1000,10,400],[4,'gmsn','چگالی باد خورشیدی (ذره در cm³)',1,50,1,5]],
+ out:[[1,'شدت میدان'],[2,'زاویهٔ میل'],[2,'مؤلفهٔ افقی'],
+ [3,'مؤلفهٔ قائم (رو به پایین +)',function(){var g=mg();return fa(62*Math.sin(g.l)/Math.pow(g.r,3),1)+' µT'}],
+ [3,'پوستهٔ مغناطیسی L',function(){var L=mg().L;return L<100?fa(L,2):'بیش از ۱۰۰'}],
+ [3,'شدت نسبت به استوای سطح',function(){var g=mg();return fa(Math.sqrt(1+3*Math.pow(Math.sin(g.l),2))/Math.pow(g.r,3),3)+' برابر'}],
+ [4,'فاصلهٔ مرز مغناطیس‌سپهر',function(){return fa(mg().mp,1)+' شعاع زمین'}],
+ [4,'عرض مغناطیسی آخرین خط بسته',function(){return fa(mg().au,1)+'°'}],
+ [4,'ماهواره در ۳۶۰۰۰ km',function(){return mg().mp>6.62?'درون سپر مغناطیسی':'بیرون از سپر'}]],
+ goal:['عرض را تغییر بده و شدت میدان را ببین.','اثر ارتفاع و زاویهٔ میل را بررسی کن.','مؤلفه‌ها و خطوط میدان را تحلیل کن.','اثر باد خورشیدی بر سپر مغناطیسی زمین را بسنج.'],
+ calc:['نزدیک قطب میدان قوی‌تر است','B = B₀(R/r)³√(1+3sin²λ) و tan I = 2 tan λ','Z = 2B₀(R/r)³ sin λ و L = r/(R cos²λ)','r مرز = R (2B₀²/(μ₀ρv²))^(1/6)؛ مدل دوقطبی ساده']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,ink=css('--ink'),ball=css('--ball'),acc=css('--acc');
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=ink;x.lineWidth=1.5;
+ if(k==='gsw'){x.fillText('M = '+fa(v('gswm'),1),W/2,18);if(n===4)x.fillText('عمق کانون: '+fa(v('gswz'),0)+' km',W/2,H-10)}
+ else if(k==='gep'){var s=Math.min(W,H)/360,cx=W/2,cy=H/2,e=v('gperr')/(1/3.5-1/6),d=ds();x.setLineDash([3,4]);x.strokeStyle=ball;ST.forEach(function(q,i){[-e,e].forEach(function(o){x.beginPath();x.arc(cx+q[0]*s,cy-q[1]*s,Math.max(0,(n===4?Math.hypot(d[i],v('gph')):d[i])+o)*s,0,7);x.stroke()})})}
+ else if(k==='ggr'){x.fillText(n===4?'مدل تو: هسته '+fa(v('ggrr'),0)+' km':'فشار: '+fa(ge().P/1e9,0)+' GPa',W/2,H/2+4)}
+ else if(n===4){var m=mg().mp,y=H-22;x.strokeStyle=acc;x.beginPath();x.moveTo(20,y);x.lineTo(20+m/15*(W-40),y);x.stroke();x.fillStyle=ball;x.fillRect(20+m/15*(W-40)-3,y-14,6,28);x.fillStyle=ink;x.fillText('مرز سپر مغناطیسی: '+fa(m,1)+' R',W/2,18)}
+ else x.fillText('L = '+fa(Math.min(99,mg().L),2),W/2,18);
+ x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+function sp(){var P=v('espi')*v('espa')*v('espe')/100*Math.cos(v('espq')*Math.PI/180),T=P*(1-0.004*(v('espc')-25));return{P:P,T:T,day:T*v('esph')/1000}}
+function wd(){var P=v('ewtv')>=3?0.5*v('ewtd')*Math.PI*Math.pow(v('ewtr'),2)*Math.pow(v('ewtv'),3)*v('ewtc'):0;return{P:P,y:P*8760*v('ewtf')/100/1e6}}
+function hd(){var Q=v('ehyq'),H=v('ehyh'),D=v('ehyd'),vp=Q/(Math.PI*D*D/4),hl=0.015*v('ehyl')/D*vp*vp/19.62;return{in_:9810*Q*H,v:vp,hl:hl,net:9810*Q*Math.max(0,H-hl)*v('ehye')/100}}
+function ht(){var U=v('ehlu'),Un=1/(1/U+v('ehld')/100/0.035),dT=v('ehli')-v('ehlo'),A=v('ehla'),V=0.33*v('ehln')*v('ehlv')*dT;return{Un:Un,new_:Un*A*dT,save:(1-Un/U)*100,vent:V,total:Un*A*dT+V}}
+function pw(w){return w>=1e9?fa(w/1e9,2)+' GW':w>=1e6?fa(w/1e6,2)+' MW':w>=1e3?fa(w/1e3,2)+' kW':fa(w,0)+' W'}
+var X={
+esp:{inp:{espi:1,espa:2,espe:2,espq:3},add:[[3,'esph','ساعت آفتاب معادل در روز',1,10,0.5,5],[4,'espc','دمای سلول (°C)',0,80,1,45],[4,'espu','مصرف روزانهٔ خانه (kWh)',2,40,1,10]],
+ out:[[1,'توان خروجی'],[2,'انرژی روزانه (۵ ساعت)'],[2,'لامپ ۱۰ واتی'],
+ [3,'تابش مؤثر روی پنل',function(){return fa(v('espi')*Math.cos(v('espq')*Math.PI/180),0)+' W/m²'}],
+ [3,'انرژی روزانه با ساعت آفتاب تو',function(){return fa(sp().P*v('esph')/1000,1)+' kWh'}],
+ [3,'انرژی سالانه',function(){return fa(sp().P*v('esph')*365/1000,0)+' kWh'}],
+ [4,'توان پس از اثر دما',function(){return pw(sp().T)}],
+ [4,'سهم از مصرف خانه',function(){return fa(sp().day/v('espu')*100,0)+'٪'}],
+ [4,'کاهش CO₂ سالانه (تقریبی)',function(){return fa(sp().day*365*0.5,0)+' kg'}]],
+ goal:['تابش را تغییر بده و توان را ببین.','اثر مساحت و بازده پنل را بررسی کن.','زاویهٔ تابش و ساعت آفتاب را تحلیل کن.','سامانهٔ خورشیدی خانه را با اثر دما ارزیابی کن.'],
+ calc:['تابش بیشتر، برق بیشتر','P = G A η و انرژی = P × ساعت','تابش مؤثر = G cosθ','ضریب دمایی −۰٫۴٪ برای هر درجه بالای ۲۵ (دمای سلول دستی) و ۰٫۵ kg CO₂ برای هر kWh']},
+ewt:{inp:{ewtv:1,ewtr:2,ewtc:3},add:[[4,'ewtd','چگالی هوا (kg/m³)',0.9,1.3,0.01,1.22],[4,'ewtf','ضریب ظرفیت سالانه (٪)',10,60,1,30]],
+ out:[[1,'توان خروجی'],[2,'توان باد'],[2,'سرعت نوک پره'],
+ [3,'مساحت جاروب پره‌ها',function(){return fa(Math.PI*Math.pow(v('ewtr'),2),0)+' m²'}],
+ [3,'بیشینهٔ نظری بِتز',function(){return pw(0.593*0.5*1.225*Math.PI*Math.pow(v('ewtr'),2)*Math.pow(v('ewtv'),3))}],
+ [3,'دور در دقیقه',function(){return fa(v('ewtv')>=3?7*v('ewtv')/v('ewtr')*60/(2*Math.PI):0,1)+' rpm'}],
+ [4,'توان با چگالی هوای محل',function(){return pw(wd().P)}],
+ [4,'انرژی سالانهٔ تقریبی',function(){return fa(wd().y,0)+' MWh'}],
+ [4,'خانه‌های تأمین‌شده (۳۶۵۰ kWh در سال)',function(){return fa(wd().y*1000/3650,0)}]],
+ goal:['سرعت باد را تغییر بده و توان را ببین.','اثر طول پره را بررسی کن.','حد بِتز و سرعت چرخش را تحلیل کن.','تولید سالانهٔ توربین را ارزیابی کن.'],
+ calc:['باد تندتر، توان بسیار بیشتر','توان باد = ½ρAv³','بیشینه = ۰٫۵۹۳ × توان باد و نسبت سرعت نوک = ۷','انرژی = توان در سرعت انتخابی × ۸۷۶۰ × ضریب ظرفیت (برآورد ساده)']},
+ehy:{inp:{ehyh:1,ehyq:2,ehye:3},add:[[4,'ehyd','قطر لولهٔ آب‌بر (m)',1,10,0.5,4],[4,'ehyl','طول لوله (m)',50,2000,50,300]],
+ out:[[1,'توان الکتریکی'],[2,'سرعت آب'],[2,'انرژی سالانه'],
+ [3,'توان آب ورودی',function(){return pw(hd().in_)}],
+ [3,'تلفات تبدیل',function(){return pw(hd().in_*(1-v('ehye')/100))}],
+ [3,'سرعت بهینهٔ پره (توربین پلتون)',function(){return fa(Math.sqrt(19.62*v('ehyh'))/2,1)+' m/s'}],
+ [4,'سرعت آب در لوله',function(){return fa(hd().v,1)+' m/s'}],
+ [4,'افت ارتفاع اصطکاکی',function(){var h=hd().hl;return h>=v('ehyh')?'بیش از ارتفاع موجود':fa(h,2)+' m'}],
+ [4,'توان خالص',function(){return pw(hd().net)}]],
+ goal:['ارتفاع ریزش را تغییر بده و توان را ببین.','اثر دبی آب را بررسی کن.','بازده و تلفات را تحلیل کن.','اثر لولهٔ آب‌بر بر توان خالص را بسنج.'],
+ calc:['ارتفاع بیشتر، توان بیشتر','P = ρgQHη','تلفات = توان ورودی × (1−η) و سرعت پره ≈ v/2','افت = f(L/D)v²/2g با f=۰٫۰۱۵']},
+ehl:{inp:{ehlo:1,ehli:1,ehla:2,ehlu:2},add:[[3,'ehld','ضخامت عایق افزوده (cm)',0,20,1,5],[4,'ehln','تعویض هوا (بار در ساعت)',0.2,3,0.1,0.7],[4,'ehlv','حجم خانه (m³)',50,600,10,250]],
+ out:[[1,'توان اتلافی'],[2,'انرژی در شبانه‌روز'],[2,'مقاومت گرمایی R'],
+ [3,'U پس از عایق‌کاری',function(){return fa(ht().Un,2)+' W/m²K'}],
+ [3,'اتلاف پس از عایق‌کاری',function(){return pw(ht().new_)}],
+ [3,'صرفه‌جویی',function(){return fa(ht().save,0)+'٪'}],
+ [4,'اتلاف تهویه',function(){return pw(ht().vent)}],
+ [4,'کل اتلاف',function(){return pw(ht().total)}],
+ [4,'انرژی ماهانه',function(){return fa(ht().total*720/1000,0)+' kWh'}]],
+ goal:['دمای داخل و بیرون را تغییر بده و اتلاف را ببین.','اثر مساحت و ضریب U را بررسی کن.','عایق بیفزا و صرفه‌جویی را تحلیل کن.','تهویه و مصرف ماهانهٔ خانه را ارزیابی کن.'],
+ calc:['اختلاف دمای بیشتر، اتلاف بیشتر','Q = U A ΔT','1/U′ = 1/U + d/k با k=۰٫۰۳۵ W/mK','Q تهویه ≈ 0.33 n V ΔT']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight;
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=css('--ink');
+ if(k==='esp')x.fillText(n===4?'دمای سلول: '+fa(v('espc'),0)+'°':'ساعت آفتاب: '+fa(v('esph'),1),W/2,H-14);
+ else if(k==='ewt')x.fillText(n===4?'انرژی سالانه: '+fa(wd().y,0)+' MWh':'حد بِتز: ۵۹٫۳٪',W*0.25,H-14);
+ else if(k==='ehy')x.fillText(n===4?'توان خالص: '+pw(hd().net):'بازده: '+fa(v('ehye'),0)+'٪',W/2,18);
+ else{var d=v('ehld')*3;x.fillStyle=css('--acc');x.fillRect(W/2-12-d,20,d,H-40);x.fillStyle=css('--ink');x.fillText('عایق '+fa(v('ehld'),0)+' cm',W*0.27,H-14)}
+ x.restore()}
+})();
+(function(){
+function v(id){return +$(id).value}
+function g_(b){return 1/Math.sqrt(1-b*b)}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var C=299792458;
+/* out: [سطح، عنوان، تابع مقدار] ؛ سه مورد اول خانه‌های موجودند */
+DEF.texm='23';DEF.omrt='1';
+function hy(){var P=v('fphf')*v('fphb')/v('fpha'),x=v('fphx')/100;return{F:P,x2:x*v('fpha')/v('fphb'),W:v('fphf')*x,x:x}}
+function bn(){var a=v('fbvv'),d=a*Math.pow(v('fbva')/v('fbvb'),2),r=v('fbvr'),dp=r*(d*d-a*a)/2;return{v2:d,r:r,dp:dp,pt:v('fbvp')-dp/1000}}
+function tc(){var h=v('ftoh'),y=Math.min(v('ftoy'),h),d=v('ftod')/1000,a=Math.PI*d*d/4;return{h:h,y:y,Q:0.62*a*Math.sqrt(19.62*(h-y)),t:v('ftoa')/(0.62*a)*Math.sqrt(2*(h-y)/9.81)}}
+function cn(){var e=1-v('tcnc')/v('tcnh'),er=e*v('tcnr')/100;return{e:e,er:er,W:v('tcnq')*er,P:v('tcnq')*er*v('tcnf'),S:v('tcnq')*(1-er)/v('tcnc')-v('tcnq')/v('tcnh')}}
+function th(){var a=+$('texm').value,E={23:70,17:117,12:200,9:70}[a];return{a:a*1e-6,dT:v('text'),sg:E*1e9*a*1e-6*v('text')}}
+function wv(){var s=Math.sqrt(v('wstf')/(v('wstm')/1000)),f=v('wstn')*s/(2*v('wstl')),A=v('wsta')/1000;return{s:s,f:f,A:A,w:2*Math.PI*f}}
+function yg(){var l=v('oygw')*1e-9,d=v('oygd')*1e-3,L=v('oygl'),a=v('oyga')*1e-6,n=v('oygn');return{l:l,d:d,L:L,a:a,n:n,shift:(1.5-1)*v('oygt')*1e-6/l}}
+function mr(){var f=v('omrt')*v('omrf'),p=v('omrp'),R=2*Math.abs(f),h=Math.min(v('omra')/2,0.9*R),th_=Math.asin(h/R);return{f:f,p:p,m:Math.abs(p-f)<0.001?null:-(f*p/(p-f))/p,sa:(R/(2*Math.cos(th_))-R/2)*10}}
+function cl(){var k=8.99e9,a=v('ecla')*1e-6,b=v('eclb')*1e-6,r=v('eclr')/100,c=v('eclc')*1e-6,h=r/2,F=k*a*b/(r*r);return{k:k,a:a,b:b,r:r,c:c,F:F,F3:k*c*(a-b)/(h*h),E:k*(a-b)/(h*h),er:v('eclk')}}
+var X={
+fph:{inp:{fphf:1,fphb:1,fpha:2},add:[[3,'fphx','جابه‌جایی پیستون کوچک (cm)',1,50,1,20],[4,'fphe','بازده دستگاه (٪)',50,100,1,85]],
+ out:[[2,'فشار مایع'],[1,'نیروی خروجی'],[2,'مزیت مکانیکی'],
+ [3,'جابه‌جایی پیستون بزرگ',function(){return fa(hy().x2*100,2)+' cm'}],
+ [3,'کار ورودی و خروجی',function(){return fa(hy().W,1)+' J'}],
+ [4,'نیروی خروجی واقعی',function(){return fa(hy().F*v('fphe')/100,0)+' N'}],
+ [4,'بیشینهٔ جرم قابل بلند کردن',function(){return fa(hy().F*v('fphe')/100/9.81,0)+' kg'}],
+ [4,'تعداد رفت برای ۱۰ cm',function(){return fa(Math.ceil(0.1/hy().x2),0)}]],
+ goal:['نیروی ورودی و پیستون بزرگ را تغییر بده.','اثر پیستون کوچک و فشار را بررسی کن.','تعادل کار و جابه‌جایی را تحلیل کن.','دستگاه واقعی و دفعات پمپ زدن را بسنج.'],
+ calc:['نیروی کوچک، نیروی بزرگ می‌سازد','P = F₁/A₁ و F₂ = P A₂','x₂ = x₁ A₁/A₂ و W = F x','F واقعی = η F₂ (با سوپاپ یک‌طرفه برای رفت‌های پیاپی)']},
+fbv:{inp:{fbvv:1,fbvb:1,fbva:2},add:[[3,'fbvr','چگالی شاره (kg/m³)',700,13600,100,1000],[4,'fbvp','فشار ورودی مطلق (kPa)',50,400,10,150]],
+ out:[[1,'سرعت در گلوگاه'],[2,'افت فشار (آب)'],[2,'دبی'],
+ [3,'افت فشار شارهٔ انتخابی',function(){return fa(bn().dp/1000,2)+' kPa'}],
+ [3,'اختلاف ارتفاع ستون شاره',function(){return fa(bn().dp/(bn().r*9.81)*100,1)+' cm'}],
+ [4,'فشار مطلق گلوگاه',function(){var p=bn().pt;return p>0?fa(p,1)+' kPa':'خارج از محدودهٔ مدل'}],
+ [4,'خطر کاویتاسیون آب (۲۰°C)',function(){return v('fbvr')!==1000?'فقط برای آب':bn().pt<2.34?'دارد':'ندارد'}],
+ [4,'عدد رینولدز گلوگاه (آب)',function(){return fa(1000*bn().v2*v('fbvb')/100/0.001,0)}]],
+ goal:['سرعت و گلوگاه را تغییر بده.','اثر قطر ورودی بر فشار و دبی را بررسی کن.','اثر چگالی و ستون مانومتر را تحلیل کن.','فشار مطلق و کاویتاسیون را بسنج.'],
+ calc:['گلوگاه تنگ‌تر، سرعت بیشتر','v₂ = v₁(d₁/d₂)² و ΔP = ½ρ(v₂²−v₁²)','h = ΔP/(ρg)','P گلوگاه = P ورودی − ΔP و Re = ρvD/μ']},
+fto:{inp:{ftoh:1,ftoy:1},add:[[4,'ftod','قطر سوراخ (mm)',2,50,1,10],[4,'ftoa','سطح مقطع مخزن (m²)',0.1,5,0.1,1]],
+ out:[[1,'سرعت خروج'],[2,'زمان رسیدن به زمین'],[1,'برد افقی'],
+ [3,'ارتفاع سوراخ برای بیشترین برد',function(){return fa(v('ftoh')/2,2)+' m'}],
+ [3,'بیشترین برد ممکن',function(){return fa(v('ftoh'),2)+' m'}],
+ [4,'دبی واقعی خروجی',function(){return fa(tc().Q*1000,2)+' L/s'}],
+ [4,'زمان تخلیه تا سوراخ',function(){return fa(tc().t/60,1)+' دقیقه'}]],
+ goal:['ارتفاع آب و سوراخ را تغییر بده و برد را ببین.','زمان حرکت آب را بررسی کن.','بهترین جای سوراخ را پیدا کن.','دبی و زمان تخلیهٔ مخزن را بسنج.'],
+ calc:['آب عمیق‌تر، خروج تندتر','t = √(2y/g)','برد = 2√(y(h−y)) و بیشینه در y = h/2','Q = Cd a √(2gΔh) با Cd=۰٫۶۲ و t = (A/(Cd a))√(2Δh/g)']},
+tcn:{inp:{tcnh:1,tcnc:1,tcnq:2},add:[[4,'tcnr','بازده واقعی نسبت به کارنو (٪)',20,100,5,60],[4,'tcnf','چرخه در ثانیه',1,60,1,20]],
+ out:[[1,'بازده بیشینه'],[2,'کار مفید'],[2,'گرمای دفع‌شده'],
+ [3,'آنتروپی گرفته‌شده و دفع‌شده (کارنو)',function(){return fa(v('tcnq')/v('tcnh'),2)+' J/K'}],
+ [3,'ضریب عملکرد یخچال وارون',function(){return fa(v('tcnc')/(v('tcnh')-v('tcnc')),2)}],
+ [4,'بازده واقعی',function(){return fa(cn().er*100,1)+'٪'}],
+ [4,'توان مکانیکی',function(){return fa(cn().P/1000,2)+' kW'}],
+ [4,'تولید آنتروپی هر چرخه',function(){return fa(cn().S,2)+' J/K'}]],
+ goal:['دمای دو منبع را تغییر بده و بازده را ببین.','کار و گرمای دفع‌شده را بررسی کن.','آنتروپی و چرخهٔ وارون را تحلیل کن.','موتور واقعی را با کارنو مقایسه کن.'],
+ calc:['اختلاف دمای بیشتر، بازده بیشتر','W = ηQ و Qc = Q − W','در کارنو Qh/Th = Qc/Tc و COP = Tc/(Th−Tc)','ΔS = Qc/Tc − Qh/Th ≥ 0']},
+tex:{inp:{text:1,texm:2,texl:2},add:[[4,'texa','سطح مقطع میلهٔ مقید (cm²)',1,100,1,10]],
+ out:[[1,'تغییر طول'],[2,'طول نهایی'],[2,'ضریب انبساط α'],
+ [3,'درصد تغییر مساحت',function(){return fa(200*th().a*th().dT,3)+'٪'}],
+ [3,'درصد تغییر حجم',function(){return fa(300*th().a*th().dT,3)+'٪'}],
+ [4,'تنش در میلهٔ مقید',function(){return fa(th().sg/1e6,0)+' MPa'}],
+ [4,'نیروی وارد بر تکیه‌گاه',function(){return fa(th().sg*v('texa')*1e-4/1000,0)+' kN'}]],
+ goal:['دما را تغییر بده و تغییر طول را ببین.','جنس و طول میله را مقایسه کن.','انبساط سطحی و حجمی را تحلیل کن.','تنش گرمایی در سازهٔ مقید را بسنج.'],
+ calc:['گرم‌تر، بلندتر','ΔL = α L ΔT','ΔA/A ≈ 2αΔT و ΔV/V ≈ 3αΔT','σ = E α ΔT (مثبت: فشاری) و F = σA']},
+wst:{inp:{wstf:1,wstn:1,wstl:2,wstm:2},add:[[4,'wsta','دامنهٔ شکم (mm)',0.5,10,0.5,2]],
+ out:[[2,'سرعت موج'],[1,'بسامد'],[2,'طول موج'],
+ [3,'بسامد پایه',function(){return fa(wv().f/v('wstn'),1)+' Hz'}],
+ [3,'تعداد گره‌ها',function(){return fa(v('wstn')+1,0)}],
+ [4,'بیشینهٔ سرعت عرضی',function(){return fa(wv().A*wv().w,2)+' m/s'}],
+ [4,'بیشینهٔ شتاب عرضی',function(){return fa(wv().A*wv().w*wv().w,0)+' m/s²'}],
+ [4,'کشش لازم برای پایهٔ ۴۴۰ Hz',function(){return fa(Math.pow(880*v('wstl'),2)*v('wstm')/1000,0)+' N'}]],
+ goal:['کشش و شمارهٔ هماهنگ را تغییر بده.','اثر طول و جنس تار را بررسی کن.','پایه و گره‌ها را تحلیل کن.','حرکت ذرات تار و کوک کردن را بسنج.'],
+ calc:['تار کشیده‌تر، صدای زیرتر','v = √(F/μ) و fₙ = nv/(2L)','f₁ = v/(2L) و گره‌ها = n+1','v بیشینه = Aω، a = Aω² و F = μ(2Lf)²']},
+wbt:{inp:{wbta:1,wbtb:1},add:[[3,'wbtt','دمای هوا (°C)',-20,40,1,20],[4,'wbtr','نسبت دامنهٔ دوم به اول',0.1,1,0.05,0.8]],
+ out:[[1,'بسامد زنش'],[2,'بسامد میانگین'],[2,'دورهٔ زنش'],
+ [3,'سرعت صوت',function(){return fa(331.3*Math.sqrt(1+v('wbtt')/273.15),1)+' m/s'}],
+ [3,'طول موج دو صوت',function(){var c=331.3*Math.sqrt(1+v('wbtt')/273.15);return fa(c/v('wbta'),3)+' و '+fa(c/v('wbtb'),3)+' m'}],
+ [4,'دامنهٔ بیشینه و کمینه',function(){var r=v('wbtr');return fa(1+r,2)+' و '+fa(1-r,2)}],
+ [4,'اختلاف تراز صدا',function(){var r=v('wbtr');return r<1?fa(20*Math.log10((1+r)/(1-r)),1)+' dB':'خاموشی کامل در کمینه'}],
+ [4,'آنچه گوش می‌شنود',function(){var d=Math.abs(v('wbta')-v('wbtb'));return !d?'یک صدای ثابت':d<=15?'زنش مشخص':'زبری یا دو صدا'}]],
+ goal:['دو بسامد را نزدیک و دور کن.','میانگین و دورهٔ زنش را بررسی کن.','سرعت صوت و طول موج را تحلیل کن.','اثر دامنهٔ نابرابر و ادراک گوش را بسنج.'],
+ calc:['بسامد نزدیک‌تر، زنش کندتر','f میانگین = (f₁+f₂)/2 و T = 1/|f₁−f₂|','c = 331.3√(1+T/273.15) و λ = c/f','A = A₁ ± A₂؛ مرز شنیدن زنش تقریبی است']},
+oyg:{inp:{oygd:1,oygw:2,oygl:2},add:[[3,'oyga','پهنای هر شکاف (µm)',10,90,5,40],[4,'oygn','ضریب شکست محیط',1,1.6,0.01,1],[4,'oygt','لایهٔ شیشه روی یک شکاف (µm)',0,10,0.1,2]],
+ out:[[1,'فاصلهٔ نوارهای روشن'],[2,'زاویهٔ نوار اول'],[2,'مکان نوار سوم'],
+ [3,'پهنای پراش مرکزی',function(){var y=yg();return fa(2*y.l*y.L/y.a*1000,1)+' mm'}],
+ [3,'نسبت d/a',function(){var y=yg();return fa(y.d/y.a,2)}],
+ [4,'طول موج در محیط',function(){return fa(v('oygw')/v('oygn'),0)+' nm'}],
+ [4,'فاصلهٔ نوارها در محیط',function(){var y=yg();return fa(y.l/y.n*y.L/y.d*1000,2)+' mm'}],
+ [4,'جابه‌جایی نوارها در هوا با شیشه',function(){return fa(yg().shift,1)+' نوار'}]],
+ goal:['فاصلهٔ شکاف‌ها را تغییر بده و نوارها را ببین.','اثر رنگ نور و فاصلهٔ پرده را بررسی کن.','اثر پهنای شکاف و پوش پراش را تحلیل کن.','اثر محیط و لایهٔ شفاف را بسنج.'],
+ calc:['شکاف‌های نزدیک‌تر، نوارهای بازتر','Δy = λL/d و sin θ = λ/d','پهنای مرکزی = 2λL/a','λ′ = λ/n و جابه‌جایی = (n شیشه−1)t/λ با n شیشه=۱٫۵']},
+omr:{inp:{omrp:1,omrf:2,omrt:2},add:[[3,'omrh','بلندی جسم (cm)',1,20,1,5],[4,'omra','قطر دهانهٔ آینه (cm)',2,30,1,10]],
+ out:[[1,'فاصلهٔ تصویر'],[2,'بزرگ‌نمایی'],[1,'نوع تصویر'],
+ [3,'بلندی تصویر',function(){var m=mr().m;return m===null?'—':fa(m*v('omrh'),2)+' cm'}],
+ [3,'شعاع انحنا و توان',function(){return fa(2*v('omrf'),0)+' cm، '+fa(100/mr().f,2)+' D'}],
+ [4,'عدد f',function(){return fa(v('omrf')/v('omra'),2)}],
+ [4,'حد پراش (۵۵۰ nm)',function(){return fa(1.22*550e-9/(v('omra')/100)*206265,2)+' ثانیهٔ قوسی'}],
+ [4,'خطای کرویِ پرتو لبه',function(){return fa(mr().sa,2)+' mm'}]],
+ goal:['جسم را جابه‌جا کن و تصویر را ببین.','آینهٔ کاو و کوژ و کانون را مقایسه کن.','بلندی تصویر و توان آینه را تحلیل کن.','محدودیت‌های آینهٔ واقعی را بسنج.'],
+ calc:['جای جسم، تصویر را تعیین می‌کند','1/f = 1/p + 1/q و m = −q/p','h′ = m h، R = 2|f| و توان = 1/f','θ = 1.22λ/D و خطای کروی = R/(2cosθ) − R/2']},
+ecl:{inp:{ecla:1,eclr:1,eclb:1},add:[[3,'eclc','بار سوم در میانه q₃ (µC)',-5,5,1,1],[4,'eclk','ثابت دی‌الکتریک محیط',1,80,1,2],[4,'eclm','جرم ذرهٔ دوم (g)',1,100,1,10]],
+ out:[[1,'بزرگی نیرو'],[1,'نوع نیرو'],[3,'میدان q₁ در محل q₂'],
+ [2,'انرژی پتانسیل',function(){var c=cl();return fa(c.F*c.r,3)+' J'}],
+ [2,'پتانسیل q₁ در محل q₂',function(){var c=cl();return fa(c.k*c.a/c.r/1000,1)+' kV'}],
+ [3,'نیروی خالص بر q₃ (+ یعنی به سوی q₂)',function(){return fa(cl().F3,2)+' N'}],
+ [3,'میدان خالص در میانه',function(){return fa(cl().E/1000,1)+' kN/C'}],
+ [4,'نیرو در محیط',function(){var c=cl();return fa(Math.abs(c.F)/c.er,3)+' N'}],
+ [4,'شتاب آغازین ذرهٔ دوم',function(){var c=cl();return fa(Math.abs(c.F)/c.er/(v('eclm')/1000),1)+' m/s²'}]],
+ goal:['بارها و فاصله را تغییر بده و نیرو را ببین.','انرژی و پتانسیل الکتریکی را بررسی کن.','برهم‌نهی نیروها را با بار سوم تحلیل کن.','اثر محیط و حرکت ذره را بسنج.'],
+ calc:['فاصلهٔ دو برابر، نیروی یک‌چهارم','U = kq₁q₂/r و V = kq₁/r','E = k(q₁−q₂)/(r/2)² و F = q₃E','F محیط = F/εr و a = F/m']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){$(a[1]+'o').textContent=fa($(a[1]).value,2)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+var NOTE={fph:['جابه‌جایی و کار','دستگاه واقعی'],fbv:['ستون مانومتر','فشار مطلق'],fto:['بیشترین برد: y = h/2','تخلیهٔ مخزن'],tcn:['آنتروپی','موتور واقعی'],tex:['انبساط سطحی و حجمی','تنش در میلهٔ مقید'],wst:['گره‌ها','حرکت ذرات تار'],wbt:['طول موج','دامنهٔ نابرابر'],oyg:['پوش پراش','محیط و لایهٔ شیشه'],omr:['بلندی تصویر','دهانه و خطای کروی'],ecl:['بار سوم در میانه','محیط دی‌الکتریک']};
+function draw(k,n){if(n<3)return;var cv=$(k+'cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight;
+ x.save();x.font='13px Tahoma';x.textAlign='center';x.fillStyle=css('--ink');x.fillText(NOTE[k][n-3],k==='tcn'?W*0.16:W/2,k==='tcn'?H/2:k==='wbt'?14:H-5);
+ if(k==='ecl'){var c=v('eclc');x.fillStyle=c>0?css('--ball'):c<0?css('--acc'):css('--mut');x.beginPath();x.arc(W/2,H/2,11,0,7);x.fill();x.fillStyle=css('--ink');x.fillText('q₃',W/2,H/2+28)}
+ x.restore()}
+/* دکمه‌های آزمایش‌های قدیمی */
+function btn(after,label,fn){var b=document.createElement('button');b.id=after+'_'+(label==='توقف'?'pa':'re');b.textContent=label;$(after).parentNode.appendChild(b);b.addEventListener('click',fn)}
+btn('bgo','توقف',function(){BS.run=false});
+btn('lgo','توقف',function(){LS.run=false});
+btn('rgo','توقف',function(){RS.run=false});
+btn('rgo','بازنشانی',function(){RS.run=false;RS.q=0});
+btn('ego','توقف',function(){if(ES.on)$('ego').click()});
+btn('ego','بازنشانی',function(){if(ES.on)$('ego').click();[].forEach.call($('lab-ele').querySelectorAll('.ctl input,.ctl select'),function(e){if(e.id.indexOf('lv-')!==0&&DEF[e.id]!==undefined){e.value=DEF[e.id];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});repUpdate(true)});
+})();
+var SIM={s:{},last:0,
+ cur:function(){for(var i=0;i<SIM.keys.length;i++){var e=$('lab-'+SIM.keys[i]);if(e&&!e.hidden)return SIM.keys[i]}return null},
+ st:function(k){return SIM.s[k]||(SIM.s[k]={run:false,t:0})},
+ on:function(){var k=SIM.cur();return k&&SIM.st(k).run?1:0},
+ t:function(){var k=SIM.cur();return k?SIM.st(k).t:0},
+ keys:[]};
+(function(){
+var NEW='tdl lcn ren gtd nrn psl arm dfs nlg nlz ndp nvp akp abb atr ahb pgy pos pdb ptk gsw gep ggr gmg esp ewt ehy ehl fph fbv fto tcn tex wst wbt oyg omr ecl'.split(' ');
+var FIRE={tdl:'شلیک فضاپیما',lcn:'شلیک فضاپیما',pgy:'شلیک ذره',fto:'شلیک آب',gsw:'ایجاد زلزله'};
+/* آزمایش‌های ایستا: اجرا، یک ورودی اصلی را پیوسته تغییر می‌دهد */
+var SWEEP={lcn:'lcb',ren:'reb',arm:'arm_m',nlg:'nlgr',abb:'abbt',gep:'gepx',ggr:'ggrd',gmg:'gmgl',tex:'text',oyg:'oygd',omr:'omrp',ecl:'eclr'};
+SIM.keys=NEW;
+function fire(e,n){e.dispatchEvent(new Event(n,{bubbles:true}))}
+NEW.forEach(function(k){
+ var sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),old=$(k+'rs'),row=document.createElement('div');
+ if(old)old.parentNode.style.display='none';
+ row.className='btns';row.innerHTML='<button class="go" id="'+k+'go">'+(FIRE[k]||'اجرا')+'</button><button id="'+k+'pa">توقف</button><button id="'+k+'re">بازنشانی</button>';
+ ctl.appendChild(row);
+ $(k+'go').addEventListener('click',function(){var s=SIM.st(k);s.run=true;if(SWEEP[k])s.val=+$(SWEEP[k]).value});
+ $(k+'pa').addEventListener('click',function(){SIM.st(k).run=false});
+ $(k+'re').addEventListener('click',function(){var s=SIM.st(k);s.run=false;s.t=0;
+  [].slice.call(ctl.querySelectorAll('select,input')).sort(function(a,b){return(a.tagName==='INPUT')-(b.tagName==='INPUT')}).forEach(function(e){
+   if(e.id==='lv-'+k)return;if(DEF[e.id]!==undefined)e.value=DEF[e.id];else if(e.tagName==='SELECT')e.selectedIndex=0;else return;fire(e,e.tagName==='SELECT'?'change':'input')});
+  if(old)old.click();repUpdate(true)});
+});
+function loop(ts){var dt=Math.min(0.05,(ts-SIM.last)/1000);SIM.last=ts;var k=SIM.cur();
+ if(k&&SIM.st(k).run){var s=SIM.st(k);s.t+=dt;var id=SWEEP[k];
+  if(id){var e=$(id),a=+e.min,b=+e.max;s.val+=(b-a)*dt/8;if(s.val>b)s.val=a;e.value=s.val;fire(e,'input')}}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
 })();
 var NMAP={};[].forEach.call($('labsel').options,function(o){NMAP[o.value]=o.textContent});
 function buildLab(cat){var cur=$('labsel').value,h='';CATS.forEach(function(g){if(cat!=='all'&&cat!==g[0])return;h+='<optgroup label="'+g[0]+'">'+g[1].map(function(k){return '<option value="'+k+'">'+NMAP[k]+'</option>'}).join('')+'</optgroup>'});$('labsel').innerHTML=h;var ok=[].some.call($('labsel').options,function(o){return o.value===cur});if(ok)$('labsel').value=cur}
