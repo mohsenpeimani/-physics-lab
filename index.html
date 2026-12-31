@@ -3078,6 +3078,117 @@ Object.keys(X).forEach(function(k){
  applyLevel(k,LVL[k],true);
 });
 })();
+(function(){
+function v(id){return +$(id).value}
+function rg(id,label,min,max,step,val){return '<div class="row"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>'}
+var KEYS=['mxr','mus','mri','mhl'],NAMES=['تضعیف پرتو ایکس','سونوگرافی و پژواک','تصویربرداری MRI','نیمه‌عمر داروی پرتوزا'];
+var CTL={mxr:rg('mxsoft','ضخامت بافت نرم (cm)',1,30,1,10),mus:rg('musdep','عمق مرز بافت (cm)',1,20,0.5,6),mri:rg('mrib','میدان مغناطیسی B (T)',0.2,7,0.1,1.5),
+mhl:'<div class="row"><label for="mhiso">ایزوتوپ</label><select id="mhiso"><option value="6.01">تکنسیم-۹۹m</option><option value="1.83">فلوئور-۱۸</option><option value="192.5">ید-۱۳۱</option></select></div>'+rg('mha0','فعالیت آغازین (MBq)',50,1000,10,500)+rg('mhtm','زمان گذشته (ساعت)',0,48,0.5,6)};
+var OUT={mxr:['پرتو عبوری از بافت نرم','پرتو جذب یا پراکنده‌شده','عبور از مسیرِ استخوان‌دار'],mus:['زمان رفت و برگشت پژواک','بیشینهٔ آهنگ پالس','طول موج'],mri:['بسامد لارمور','طول موج رادیویی','قطبش خالص پروتون‌ها'],mhl:['فعالیت باقی‌مانده','درصد باقی‌مانده','نیمه‌عمر مؤثر']};
+var HINT={mxr:'',mus:'',mri:'',mhl:''};
+var TXT={mxr:['عبور پرتو ایکس از بافت نرم و استخوان مقایسه می‌شود.','درک منشأ تصویر رادیولوژی.','رادیولوژی، سی‌تی و حفاظ‌سازی.'],mus:['پژواک فراصوت از مرز بافت‌ها بررسی می‌شود.','درک عمق‌سنجی و تصویرسازی با صوت.','سونوگرافی و سنجش جریان خون.'],mri:['رفتار هسته‌ها در میدان مغناطیسی بررسی می‌شود.','آشنایی با پایهٔ تصویرسازی MRI.','تصویربرداری از مغز و بافت نرم.'],mhl:['کاهش فعالیت داروی پرتوزا در بدن بررسی می‌شود.','تفاوت نیمه‌عمر فیزیکی، زیستی و مؤثر.','پزشکی هسته‌ای (مدل آموزشی است، نه برای تعیین دوز بیمار).']};
+var E_=[30,50,80,100,150];
+function mu(t){var E=v('mxkev'),i=0;while(i<3&&E>E_[i+1])i++;return Math.exp(Math.log(t[i])+(Math.log(t[i+1])-Math.log(t[i]))*(E-E_[i])/(E_[i+1]-E_[i]))}
+function xr(){var w=mu([0.376,0.227,0.184,0.171,0.151]),b=mu([2.56,0.814,0.428,0.356,0.284]),d=v('mxsoft'),bn=Math.min(v('mxbone'),d),T=Math.exp(-w*d),Tb=Math.exp(-w*(d-bn)-b*bn);return{w:w,b:b,bn:bn,T:T,Tb:Tb,C:(T-Tb)/T}}
+function pb(){var E=v('mxkev'),m=E<50?344+(91-344)*(E-30)/20:E<80?91+(27.5-91)*(E-50)/30:E<88?27.5-(E-80)*1.0:E<100?86-(E-88)*1.92:63+(22.8-63)*(E-100)/50;return Math.exp(-m*v('mxpb')/10)}
+function us(){var f=v('musf')*1e6,d=v('musdep')/100,th=v('musang')*Math.PI/180,prf=1540/(2*d);return{f:f,d:d,prf:prf,dop:2*f*v('musv')*Math.cos(th)/1540,vn:1540*prf/(4*f*Math.cos(th))}}
+function mr(){var f=(LVL.mri<2?42.577:+$('mrnuc').value)*v('mrib')*1e6,tr=v('mrtr'),te=v('mrte');function S(p,t1,t2){return p*(1-Math.exp(-tr/t1))*Math.exp(-te/t2)}return{f:f,wm:S(0.7,790,90),csf:S(1,4000,2000),fat:S(0.9,260,80),tr:tr}}
+function hl(){var p=+$('mhiso').value,bio=LVL.mhl<2?Infinity:v('mhbio'),te=bio===Infinity?p:p*bio/(p+bio),fr=Math.pow(0.5,v('mhtm')/te);return{p:p,te:te,fr:fr,A:v('mha0')*fr,gam:p===6.01?0.02:p===1.83?0.143:0.055}}
+function si(x,u){var p=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']],i=0;if(!x)return '۰ '+u;while(i<p.length-1&&Math.abs(x)<p[i][0])i++;return fa(x/p[i][0],2)+' '+p[i][1]+u}
+function pc(x){return x<0.0001?x.toExponential(1)+'':fa(x*100,2)+'٪'}
+function calc(k){var out;
+ if(k==='mxr'){var a=xr();out=[pc(a.T),pc(1-a.T),pc(a.Tb)]}
+ else if(k==='mus'){var u=us();out=[fa(2*u.d/1540*1e6,1)+' µs',si(u.prf,'Hz'),fa(1540/u.f*1000,2)+' mm']}
+ else if(k==='mri'){var m=mr();out=[si(m.f,'Hz'),fa(2.998e8/m.f,2)+' m',fa(6.626e-34*42.577e6*v('mrib')/(2*1.381e-23*310)*1e6,1)+' در میلیون']}
+ else{var h=hl();out=[fa(h.A,1)+' MBq',fa(h.fr*100,1)+'٪',fa(h.te,2)+' ساعت']}
+ return{in:[],out:out}}
+var nav=document.querySelector('.tabs'),sel=$('labsel'),anchor=$('lab-qan');
+KEYS.forEach(function(k,i){
+ var s=document.createElement('section');s.className='lab';s.id='lab-'+k;s.hidden=true;
+ s.innerHTML='<div class="stage"><canvas id="'+k+'cv"></canvas><div class="hint">'+HINT[k]+'</div></div><div class="live">'+OUT[k].map(function(n,j){return '<div><span>'+n+'</span><b id="'+k+j+'"></b></div>'}).join('')+'</div><div class="ctl">'+CTL[k]+'</div>';
+ anchor.parentNode.insertBefore(s,anchor.nextSibling);anchor=s;
+ var t=document.createElement('button');t.id='tab-'+k;t.setAttribute('role','tab');nav.appendChild(t);t.addEventListener('click',function(){show(k)});
+ var o=document.createElement('option');o.value=k;o.textContent=NAMES[i];sel.appendChild(o);
+ labs.push(k);CVID[k]=k+'cv';LV[k]={};LVL[k]=2;
+ [].forEach.call(s.querySelectorAll('input'),function(e){LV[k][e.id]=1;DEF[e.id]=e.value});
+ LV[k][k+'0']=1;LV[k][k+'1']=1;LV[k][k+'2']=2;
+  addUI(k);
+ REP[k]=function(){var c=calc(k),x=TXT[k];return{t:NAMES[i],d:x[0],g:x[1],i:[],o:c.out.map(function(q,j){return[j<2?1:2,OUT[k][j],q]}),c:[[1,x[3]]],a:x[2]}};
+ EDU[k]=[['در زندگی روزمره','عکس رادیولوژی، سونوگرافی و MRI از رایج‌ترین روش‌های دیدن درون بدن‌اند.'],['در صنعت و فناوری',TXT[k][2]],['در جهان هستی','همان فیزیک موج، پرتو و هستهٔ اتم در ستارگان و آزمایشگاه نیز برقرار است.']];
+});
+
+function dot(x,px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function ln(x,a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w||2;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
+function frame(){var T=SIM.t();
+ KEYS.forEach(function(k){
+  if($('lab-'+k).hidden)return;
+  [].forEach.call($('lab-'+k).querySelectorAll('input'),function(e){$(e.id+'o').textContent=fa(e.value,2)});
+  calc(k).out.forEach(function(q,j){$(k+j).textContent=q});
+  var f=fitC($(k+'cv'));if(!f)return;var x=f.x,W=f.w,H=f.h,ink=css('--ink'),mut=css('--mut'),acc=css('--acc'),ball=css('--ball'),i;x.font='13px Tahoma';x.textAlign='center';
+  if(k==='mxr'){var a=xr(),lv=LVL.mxr,sw=W*0.25+v('mxsoft')*3,x0=W*0.45-sw/2;x.fillStyle=ball;x.globalAlpha=0.25;x.fillRect(x0,20,sw,H-55);x.globalAlpha=1;if(lv>1){x.fillStyle=mut;x.fillRect(x0,H*0.5,sw,a.bn*14)}for(i=0;i<50;i++){var y=28+((i*0.618)%1)*(H-72),bone=lv>1&&y>H*0.5&&y<H*0.5+a.bn*14,tr=bone?a.Tb:a.T,u=(T*0.45+i*0.137)%1,px=12+u*(W-40),surv=(i*0.381+0.05)%1<tr,dep=((i*0.77)%1);if(px<x0+sw*dep||surv)dot(x,px,y,3,acc)}var g1=Math.round(30+225*Math.pow(a.T,0.3)),g2=Math.round(30+225*Math.pow(a.Tb,0.3));x.fillStyle='rgb('+(255-g1)+','+(255-g1)+','+(255-g1)+')';x.fillRect(W-22,20,14,H-55);if(lv>1){x.fillStyle='rgb('+(255-g2)+','+(255-g2)+','+(255-g2)+')';x.fillRect(W-22,H*0.5,14,a.bn*14)}x.fillStyle=ink;x.fillText(lv>1?'بافت نرم و استخوان':'بافت نرم',W*0.45,H-12)}
+  else if(k==='mus'){var d=v('musdep'),bx=50+d/20*(W-70),u2=(T*0.7)%1,back=u2>0.5,px2=back?bx-(u2-0.5)*2*(bx-50):50+u2*2*(bx-50);x.fillStyle=mut;x.fillRect(10,H/2-35,36,70);ln(x,bx,30,bx,H-40,ink,5);x.strokeStyle=back?ball:acc;x.lineWidth=3;[0,9,18].forEach(function(o){x.beginPath();x.arc(back?px2+o+26:px2-o-26,H/2,30,back?Math.PI-0.7:-0.7,back?Math.PI+0.7:0.7);x.stroke()});x.fillStyle=ink;x.fillText('مرز بافت در عمق '+fa(d,1)+' cm',W/2,H-14)}
+  else if(k==='mri'){var m=mr(),b=v('mrib');for(i=0;i<20;i++){var cx=35+(i%5)*(W-70)/4,cy=40+Math.floor(i/5)*(H-105)/3,an=T*(2+b)+i*0.7,dx=12*Math.sin(an),dy=-18+4*Math.cos(an);ln(x,cx,cy+10,cx+dx,cy+10+dy,acc,3);dot(x,cx,cy+10,4,ball)}x.fillStyle=ink;x.fillText(LVL.mri>2?'سیگنال (مادهٔ سفید / مایع): '+fa(m.wm,2)+' / '+fa(m.csf,2):'محور چرخش هسته‌ها حول B حرکت تقدیمی دارد',W/2,H-10)}
+  else{var h=hl(),n=Math.round(h.fr*80);for(i=0;i<80;i++){var px3=30+(i%10)*(W-60)/9,py3=28+Math.floor(i/10)*(H-80)/7;dot(x,px3,py3,6+(i<n&&T?Math.sin(T*6+i):0),i<n?ball:mut)}x.fillStyle=ink;x.fillText('رنگی: هنوز پرتوزا ('+fa(h.fr*100,0)+'٪)',W/2,H-10)}
+ });
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+CATS.push(['فیزیک پزشکی',KEYS]);
+var SEL={mxint:[['1.38','چربی'],['1.70','عضله'],['7.8','استخوان'],['0.0004','هوا']],mrnuc:[['42.577','هیدروژن ¹H'],['17.235','فسفر ³¹P'],['11.262','سدیم ²³Na']]};
+DEF.mxint='1.70';DEF.mrnuc='42.577';DEF.mhiso='6.01';
+var X={
+mxr:{inp:{mxsoft:1},add:[[2,'mxkev','انرژی مؤثر فوتون (keV)',30,150,5,60],[2,'mxbone','ضخامت استخوان در مسیر (cm)',0,5,0.5,2],[4,'mxpb','ضخامت حفاظ سربی (mm)',0,3,0.1,0.5],[4,'mxn','فوتون ورودی به هر پیکسل',100,100000,100,10000]],
+ out:[[1,'پرتو عبوری از بافت نرم'],[1,'پرتو جذب یا پراکنده‌شده'],[2,'عبور از مسیرِ استخوان‌دار'],
+ [3,'کنتراست استخوان',function(){return fa(xr().C*100,1)+'٪'}],
+ [3,'لایهٔ نیم‌کننده در بافت نرم',function(){return fa(Math.LN2/xr().w,2)+' cm'}],
+ [4,'عبور از حفاظ سربی',function(){return pc(pb())}],
+ [4,'نسبت سیگنال به نوفهٔ کنتراست',function(){var a=xr();return fa(a.C*Math.sqrt(v('mxn')*a.T),1)}]],
+ goal:['ضخامت بافت را تغییر بده و عبور پرتو را ببین.','استخوان و انرژی فوتون را تغییر بده.','کنتراست و لایهٔ نیم‌کننده را تحلیل کن.','حفاظ و کیفیت تصویر را بسنج.'],
+ calc:['بافت ضخیم‌تر، پرتو کمتر','I/I₀ = e^(−μx)','C = (I نرم − I استخوان)/I نرم و HVL = ln2/μ','SNR ≈ C√N؛ ضرایب تقریبی و باریکهٔ تک‌انرژی؛ پراکندگی نادیده گرفته شده']},
+mus:{inp:{musdep:1},add:[[2,'musf','بسامد فراصوت (MHz)',1,15,0.5,3.5],[3,'mxint','بافت آن سوی مرز'],[4,'musv','سرعت خون (m/s)',0.1,5,0.1,1],[4,'musang','زاویهٔ پرتو با جریان (درجه)',0,75,5,45]],
+ out:[[1,'زمان رفت و برگشت پژواک'],[1,'بیشینهٔ آهنگ پالس'],[2,'طول موج'],
+ [2,'تضعیف رفت و برگشت',function(){return fa(0.5*v('musf')*v('musdep')*2,1)+' dB'}],
+ [3,'بازتاب شدت از مرز',function(){var z=+$('mxint').value,r=Math.pow((z-1.63)/(z+1.63),2);return fa(r*100,r<0.01?3:1)+'٪'}],
+ [4,'جابه‌جایی داپلر',function(){return si(us().dop,'Hz')}],
+ [4,'بیشینهٔ سرعت بدون ابهام',function(){var u=us();return fa(u.vn,2)+' m/s'+(v('musv')>u.vn?' (تداخل طیفی)':'')}]],
+ goal:['عمق مرز را تغییر بده و زمان پژواک را ببین.','اثر بسامد بر وضوح و نفوذ را بررسی کن.','ببین چرا هوا و استخوان مانع تصویرند.','سرعت خون را با داپلر بسنج.'],
+ calc:['مرز عمیق‌تر، پژواک دیرتر','t = 2d/c با c=۱۵۴۰ m/s و تضعیف ≈ ۰٫۵ dB/cm/MHz','R = ((Z₂−Z₁)/(Z₂+Z₁))² با Z بافت نرم = ۱٫۶۳ MRayl','Δf = 2fv cosθ/c و حد نایکوئیست v = c·PRF/(4f cosθ)']},
+mri:{inp:{mrib:1},add:[[2,'mrnuc','هستهٔ مورد بررسی'],[3,'mrtr','زمان تکرار TR (ms)',100,5000,100,500],[3,'mrte','زمان پژواک TE (ms)',5,150,5,15],[4,'mrg','گرادیان برش (mT/m)',5,40,1,10],[4,'mrbw','پهنای باند پالس (Hz)',500,4000,100,2000]],
+ out:[[1,'بسامد لارمور'],[1,'طول موج رادیویی'],[2,'قطبش خالص پروتون‌ها'],
+ [3,'سیگنال نسبی چربی',function(){return fa(mr().fat,2)}],
+ [3,'نوع وزن تصویر',function(){var a=v('mrtr'),b=v('mrte');return a<=900&&b<=30?'وزن T1':a>=2000&&b>=70?'وزن T2':a>=2000&&b<=30?'وزن چگالی پروتون':'ترکیبی'}],
+ [4,'ضخامت برش',function(){var g=LVL.mri<2?42.577:+$('mrnuc').value;return fa(v('mrbw')/(g*1e6*v('mrg')/1000)*1000,1)+' mm'}],
+ [4,'زاویهٔ ارنست (مادهٔ سفید)',function(){return fa(Math.acos(Math.exp(-v('mrtr')/790))*180/Math.PI,0)+'°'}]],
+ goal:['میدان را تغییر بده و بسامد را ببین.','هسته‌های مختلف را مقایسه کن.','با TR و TE کنتراست تصویر را بساز.','انتخاب برش و زاویهٔ پالس را بسنج.'],
+ calc:['میدان قوی‌تر، چرخش تندتر','f = γ̄B و قطبش پروتون ≈ hf/(2kT)','S = PD(1−e^(−TR/T1)) e^(−TE/T2)؛ T1 و T2 تقریبی در ۱٫۵ T','ضخامت = Δf/(γ̄G) و cos α = e^(−TR/T1)']},
+mhl:{inp:{mhiso:1,mha0:1,mhtm:1},add:[[2,'mhbio','نیمه‌عمر زیستی (ساعت)',1,200,1,24],[4,'mhr','فاصله از بیمار (m)',0.5,5,0.5,1]],
+ out:[[1,'فعالیت باقی‌مانده'],[1,'درصد باقی‌مانده'],[2,'نیمه‌عمر مؤثر'],
+ [3,'زمان رسیدن به ۱۰٪',function(){return fa(hl().te*Math.log2(10),1)+' ساعت'}],
+ [3,'فعالیت انباشته تا بی‌نهایت',function(){return fa(1.443*hl().te*v('mha0'),0)+' MBq·h'}],
+ [4,'آهنگ دوز تقریبی در فاصله',function(){var h=hl();return fa(h.gam*h.A/Math.pow(v('mhr'),2),2)+' µSv/h'}],
+ [4,'نسبت به فاصلهٔ ۱ متر',function(){return fa(100/Math.pow(v('mhr'),2),0)+'٪'}]],
+ goal:['ایزوتوپ و زمان را تغییر بده و کاهش را ببین.','نقش دفع زیستی را بررسی کن.','زمان ماندگاری را تحلیل کن.','اثر فاصله بر دوز اطرافیان را بسنج.'],
+ calc:['هر نیمه‌عمر، فعالیت نصف می‌شود','1/Tₑ = 1/Tp + 1/Tb','t(10٪) = Tₑ log₂10 و Ã = 1.443 Tₑ A₀','آهنگ دوز ≈ ΓA/r² (چشمهٔ نقطه‌ای، بدون جذب بدن)؛ آموزشی، نه برای تصمیم درمانی']}
+};
+Object.keys(X).forEach(function(k){
+ var d=X[k],sec=$('lab-'+k),ctl=sec.querySelector('.ctl'),live=sec.querySelector('.live'),hint=sec.querySelector('.hint');
+ d.add.forEach(function(a){if(SEL[a[1]]){ctl.insertAdjacentHTML('beforeend','<div class="row"><label for="'+a[1]+'">'+a[2]+'</label><select id="'+a[1]+'">'+SEL[a[1]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===DEF[a[1]]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>');d.inp[a[1]]=a[0];return}ctl.insertAdjacentHTML('beforeend',rg(a[1],a[2],a[3],a[4],a[5],a[6]));d.inp[a[1]]=a[0];DEF[a[1]]=String(a[6])});
+ d.out.forEach(function(o,j){if(o[2])live.insertAdjacentHTML('beforeend','<div><span>'+o[1]+'</span><b id="'+k+j+'"></b></div>')});
+ LV[k]={};Object.keys(d.inp).forEach(function(id){LV[k][id]=d.inp[id]});d.out.forEach(function(o,j){LV[k][k+j]=o[0]});
+ var old=REP[k];
+ REP[k]=function(){var r=old(),n=LVL[k];
+  r.g=d.goal[n-1];
+  r.i=Object.keys(d.inp).map(function(id){var e=$(id);return[d.inp[id],e.closest('.row').querySelector('label').textContent,e.tagName==='SELECT'?e.options[e.selectedIndex].text:fa(e.value,2)]});
+  r.o=d.out.map(function(o,j){return[o[0],o[1],$(k+j).textContent]});
+  r.c=d.calc.map(function(t,j){return[j+1,t]});return r};
+ var base=hint.textContent;
+ function tick(){if(!sec.hidden){var n=LVL[k],t='سطح '+fa(n,0)+': '+d.goal[n-1];if(hint.textContent!==t)hint.textContent=t;
+   d.add.forEach(function(a){if(!SEL[a[1]])$(a[1]+'o').textContent=fa($(a[1]).value,3)});
+   d.out.forEach(function(o,j){if(o[2])$(k+j).textContent=o[2]()});
+   draw(k,n)}requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ applyLevel(k,LVL[k],true);
+});
+})();
 var SIM={s:{},last:0,
  cur:function(){for(var i=0;i<SIM.keys.length;i++){var e=$('lab-'+SIM.keys[i]);if(e&&!e.hidden)return SIM.keys[i]}return null},
  st:function(k){return SIM.s[k]||(SIM.s[k]={run:false,t:0})},
@@ -3085,10 +3196,10 @@ var SIM={s:{},last:0,
  t:function(){var k=SIM.cur();return k?SIM.st(k).t:0},
  keys:[]};
 (function(){
-var NEW='tdl lcn ren gtd nrn psl arm dfs nlg nlz ndp nvp akp abb atr ahb pgy pos pdb ptk gsw gep ggr gmg esp ewt ehy ehl fph fbv fto tcn tex wst wbt oyg omr ecl lsa lsp lsc lsb qmu qcm qtr qan'.split(' ');
+var NEW='tdl lcn ren gtd nrn psl arm dfs nlg nlz ndp nvp akp abb atr ahb pgy pos pdb ptk gsw gep ggr gmg esp ewt ehy ehl fph fbv fto tcn tex wst wbt oyg omr ecl lsa lsp lsc lsb qmu qcm qtr qan mxr mus mri mhl'.split(' ');
 var FIRE={tdl:'شلیک فضاپیما',lcn:'شلیک فضاپیما',pgy:'شلیک ذره',fto:'شلیک آب',gsw:'ایجاد زلزله'};
 /* آزمایش‌های ایستا: اجرا، یک ورودی اصلی را پیوسته تغییر می‌دهد */
-var SWEEP={lcn:'lcb',ren:'reb',arm:'arm_m',nlg:'nlgr',abb:'abbt',gep:'gepx',ggr:'ggrd',gmg:'gmgl',tex:'text',oyg:'oygd',omr:'omrp',ecl:'eclr',lsc:'lsclen'};
+var SWEEP={lcn:'lcb',ren:'reb',arm:'arm_m',nlg:'nlgr',abb:'abbt',gep:'gepx',ggr:'ggrd',gmg:'gmgl',tex:'text',oyg:'oygd',omr:'omrp',ecl:'eclr',lsc:'lsclen',mhl:'mhtm'};
 SIM.keys=NEW;
 function fire(e,n){e.dispatchEvent(new Event(n,{bubbles:true}))}
 NEW.forEach(function(k){
