@@ -1604,7 +1604,7 @@ var CTL={nrn:'<div class="row"><label for="zzbi">یون</label><select id="zzbi"
 psl:rg('psr','شعاع رگ (mm)',0.5,5,0.1,2)+rg('psp','اختلاف فشار (mmHg)',1,40,1,10)+rg('psn','گرانروی خون (mPa·s)',1,8,0.5,3.5)+rg('psl_','طول رگ (cm)',5,50,1,20),
 arm:rg('arm_m','وزنهٔ در دست (kg)',0,20,0.5,5)+rg('arm_l','فاصلهٔ دست تا آرنج (cm)',25,40,1,35)+rg('arm_d','فاصلهٔ اتصال عضله (cm)',3,6,0.5,4),
 dfs:rg('dfr','شعاع مولکول (nm)',0.2,20,0.2,2)+rg('dft','دما (°C)',0,45,1,37)+rg('dfx','فاصلهٔ انتشار (µm)',1,1000,1,10)};
-var OUT={nrn:['پتانسیل نرنست','نسبت غلظت بیرون به درون','علامت درون سلول'],psl:['دبی خون','سرعت میانگین','عدد رینولدز'],arm:['نیروی عضلهٔ دوسر','نیروی مفصل آرنج','عضله / وزنه'],dfs:['ضریب انتشار D','زمان لازم','زمان برای فاصلهٔ دو برابر']};
+var OUT={nrn:['پتانسیل نرنست','نسبت غلظت بیرون به درون','علامت پتانسیل تعادلی درون'],psl:['دبی خون','سرعت میانگین','عدد رینولدز'],arm:['نیروی عضلهٔ دوسر','نیروی مفصل آرنج','عضله / وزنه'],dfs:['ضریب انتشار D','زمان لازم','زمان برای فاصلهٔ دو برابر']};
 var HINT={nrn:'یون‌ها در دو سوی غشا؛ اختلاف غلظت، ولتاژ می‌سازد.',psl:'دبی با توان چهارم شعاع رگ تغییر می‌کند.',arm:'ساعد افقی مانند اهرم است و عضله نزدیک تکیه‌گاه متصل شده.',dfs:'حرکت تصادفی مولکول‌ها؛ نمایش نمادین است.'};
 var TXT={nrn:['پتانسیل تعادلی یک یون از غلظت آن در دو سوی غشا محاسبه می‌شود.','درک منشأ ولتاژ غشای سلول.','بررسی فعالیت عصب و قلب و اثر اختلال پتاسیم خون.','E = (RT/zF) ln(C بیرون / C درون)'],
 psl:['جریان آرام خون در یک رگ استوانه‌ای بررسی می‌شود (مدل ساده).','نشان دادن قانون پوازوی و اثر شدید شعاع رگ.','تنگی رگ، فشار خون و طراحی سرم و کاتتر.','Q = π r⁴ ΔP / (8 η L)'],
@@ -2125,7 +2125,7 @@ function z_(){return $('zzbi').value==='Cl'?-1:1}
 function E_(){return R*T_()/(z_()*F)*Math.log(v('zzbo')/v('zzbc'))*1000}
 function Vm(){var P=v('nrp'),Ko=v('nrk');return R*T_()/F*Math.log((Ko+P*145+0.45*10)/(140+P*12+0.45*110))*1000}
 var X={nrn:{inp:{zzbo:1,zzbc:1,zzbi:2,zzbt:3},add:[[4,'nrp','نفوذپذیری نسبی PNa/PK',0.01,20,0.01,0.04],[4,'nrk','پتاسیم خون برای پتانسیل غشا (mM)',2,10,0.5,5]],
- out:[[1,'پتانسیل نرنست'],[2,'نسبت غلظت بیرون به درون'],[1,'علامت درون سلول'],
+ out:[[1,'پتانسیل نرنست'],[2,'نسبت غلظت بیرون به درون'],[1,'علامت پتانسیل تعادلی درون'],
  [2,'ظرفیت یون z',function(){return z_()>0?'+۱':'−۱'}],
  [3,'ضریب RT/F',function(){return fa(R*T_()/F*1000,2)+' mV'}],
  [3,'تغییر ولتاژ برای نسبت ۱۰ برابر',function(){return fa(R*T_()/(z_()*F)*Math.LN10*1000,1)+' mV'}],
@@ -3087,10 +3087,12 @@ mhl:'<div class="row"><label for="mhiso">ایزوتوپ</label><select id="mhiso
 var OUT={mxr:['پرتو عبوری از بافت نرم','پرتو جذب یا پراکنده‌شده','عبور از مسیرِ استخوان‌دار'],mus:['زمان رفت و برگشت پژواک','بیشینهٔ آهنگ پالس','طول موج'],mri:['بسامد لارمور','طول موج رادیویی','قطبش خالص پروتون‌ها'],mhl:['فعالیت باقی‌مانده','درصد باقی‌مانده','نیمه‌عمر مؤثر']};
 var HINT={mxr:'',mus:'',mri:'',mhl:''};
 var TXT={mxr:['عبور پرتو ایکس از بافت نرم و استخوان مقایسه می‌شود.','درک منشأ تصویر رادیولوژی.','رادیولوژی، سی‌تی و حفاظ‌سازی.'],mus:['پژواک فراصوت از مرز بافت‌ها بررسی می‌شود.','درک عمق‌سنجی و تصویرسازی با صوت.','سونوگرافی و سنجش جریان خون.'],mri:['رفتار هسته‌ها در میدان مغناطیسی بررسی می‌شود.','آشنایی با پایهٔ تصویرسازی MRI.','تصویربرداری از مغز و بافت نرم.'],mhl:['کاهش فعالیت داروی پرتوزا در بدن بررسی می‌شود.','تفاوت نیمه‌عمر فیزیکی، زیستی و مؤثر.','پزشکی هسته‌ای (مدل آموزشی است، نه برای تعیین دوز بیمار).']};
-var E_=[30,50,80,100,150];
-function mu(t){var E=v('mxkev'),i=0;while(i<3&&E>E_[i+1])i++;return Math.exp(Math.log(t[i])+(Math.log(t[i+1])-Math.log(t[i]))*(E-E_[i])/(E_[i+1]-E_[i]))}
-function xr(){var w=mu([0.376,0.227,0.184,0.171,0.151]),b=mu([2.56,0.814,0.428,0.356,0.284]),d=v('mxsoft'),bn=Math.min(v('mxbone'),d),T=Math.exp(-w*d),Tb=Math.exp(-w*(d-bn)-b*bn);return{w:w,b:b,bn:bn,T:T,Tb:Tb,C:(T-Tb)/T}}
-function pb(){var E=v('mxkev'),m=E<50?344+(91-344)*(E-30)/20:E<80?91+(27.5-91)*(E-50)/30:E<88?27.5-(E-80)*1.0:E<100?86-(E-88)*1.92:63+(22.8-63)*(E-100)/50;return Math.exp(-m*v('mxpb')/10)}
+/* ضرایب تضعیف خطی (1/cm) از جدول‌های NIST؛ درون‌یابی لگاریتمی */
+var E_=[30,40,50,60,80,100,150],WAT=[0.3756,0.2683,0.2269,0.2059,0.1837,0.1707,0.1505],BON=[2.556,1.278,0.8145,0.6044,0.4280,0.3562,0.2842];
+function ll(X,Y,x){var i=0;while(i<X.length-2&&x>X[i+1])i++;return Math.exp(Math.log(Y[i])+Math.log(Y[i+1]/Y[i])*Math.log(x/X[i])/Math.log(X[i+1]/X[i]))}
+function mu(t){return ll(E_,t,v('mxkev'))}
+function xr(){var w=mu(WAT),b=mu(BON),d=v('mxsoft'),bn=Math.min(v('mxbone'),d),T=Math.exp(-w*d),Tb=Math.exp(-w*(d-bn)-b*bn);return{w:w,b:b,bn:bn,T:T,Tb:Tb,C:(T-Tb)/T}}
+function pb(){var m=ll([30,40,50,60,80,88,88.01,100,150],[344.1,163.0,91.27,56.99,27.46,21.68,87.2,62.98,22.86],v('mxkev'));return Math.exp(-m*v('mxpb')/10)}
 function us(){var f=v('musf')*1e6,d=v('musdep')/100,th=v('musang')*Math.PI/180,prf=1540/(2*d);return{f:f,d:d,prf:prf,dop:2*f*v('musv')*Math.cos(th)/1540,vn:1540*prf/(4*f*Math.cos(th))}}
 function mr(){var f=(LVL.mri<2?42.577:+$('mrnuc').value)*v('mrib')*1e6,tr=v('mrtr'),te=v('mrte');function S(p,t1,t2){return p*(1-Math.exp(-tr/t1))*Math.exp(-te/t2)}return{f:f,wm:S(0.7,790,90),csf:S(1,4000,2000),fat:S(0.9,260,80),tr:tr}}
 function hl(){var p=+$('mhiso').value,bio=LVL.mhl<2?Infinity:v('mhbio'),te=bio===Infinity?p:p*bio/(p+bio),fr=Math.pow(0.5,v('mhtm')/te);return{p:p,te:te,fr:fr,A:v('mha0')*fr,gam:p===6.01?0.02:p===1.83?0.143:0.055}}
@@ -3226,12 +3228,21 @@ $('catsel').innerHTML='<option value="all">همهٔ شاخه‌ها ('+fa(labs.l
 buildLab('all');
 $('catsel').addEventListener('change',function(){buildLab(this.value);if(this.value==='all')return;var f=$('labsel').options[0];if(f){$('labsel').value=f.value;$('tab-'+f.value).click()}});
 labs.forEach(function(l){var f0=REP[l];REP[l]=function(){var r=f0();r.e=EDU[l];return r}});
+/* جهت درست فرمول‌ها در متن فارسی */
+function fixF(t){return String(t).split(/(؛|، | و | با | برای )/).map(function(p,i){
+ if(i%2||!/[=≈≥≤→∝]/.test(p))return p;
+ var pre=p.match(/^[\s\u0600-\u065F\u066E-\u06EF\u200C():]*/)[0].replace(/\($/,''),rest=p.slice(pre.length);
+ if(!rest)return p;
+ var eq=rest.match(/^([=≈≥≤→∝]\s*)([\s\S]*)$/);
+ if(eq&&!/:\s*$/.test(pre)){pre+=eq[1];rest=eq[2]}
+ return pre+'\u2066'+rest+'\u2069'}).join('')}
 /* متن گزارش بر اساس سطح آموزشی */
 labs.forEach(function(l){var f0=REP[l];REP[l]=function(){return levelText(f0(),LVL[l])}});
 function levelText(R,n){
  function names(a,max){var s=a.filter(function(q){return n>=q[0]}).map(function(q){return '«'+q[1]+'»'});return s.slice(0,max||3).join('، ')+(s.length>(max||3)?' و موارد دیگر':'')}
  var vis=function(a){return a.filter(function(q){return n>=q[0]})},I=vis(R.i),O=vis(R.o);
  var i1=I.length?'«'+I[0][1]+'»':'شرایط آزمایش',o1=O.length?'«'+O[0][1]+'»':'نتیجه',iN=names(R.i)||'شرایط آزمایش',oN=names(R.o)||'نتیجه';
+ R.c=R.c.map(function(q){return[q[0],fixF(q[1])]});
  var base=R.d,goal=R.g,app=R.a,E=R.e||[],blank=' ........';
  R.d=base+' '+['در سطح مقدماتی فقط با پدیده آشنا می‌شوی: '+iN+' را تغییر بده و ببین '+oN+' چه می‌شود. به فرمول نیازی نیست.',
   'در سطح پایه اندازه می‌گیری: برای مقدارهای مختلف '+iN+'، مقدار '+oN+' را ثبت و با هم مقایسه کن.',
@@ -3245,9 +3256,9 @@ function levelText(R,n){
   ['۱. پیش‌بینی تو برای '+o1+' پیش از تغییر:'+blank,'۲. مقدار به‌دست‌آمده از آزمایش:'+blank,'۳. کدام ورودی بیشترین اثر را داشت؟ چرا؟'+blank,'۴. رابطهٔ به‌کاررفته را با کلمات توضیح بده.'+blank],
   ['۱. فرضیه:'+blank,'۲. متغیر مستقل، وابسته و ثابت‌ها:'+blank,'۳. داده‌ها را در حداقل پنج حالت ثبت و نمودارشان را رسم کن.'+blank,'۴. دو فرض ساده‌کنندهٔ مدل و اثر آن‌ها:'+blank,'۵. پیشنهاد تو برای دقیق‌تر کردن آزمایش:'+blank]][n-1];
  return R}
-function repHTML(R,n){var f=function(a){return a.filter(function(q){return n>=q[0]})},it=function(q){return '<div class="it"><span>'+q[1]+'</span><b>'+q[2]+'</b></div>'};return '<h4>شرح آزمایش</h4><p>'+R.d+'</p><h4>منطق و هدف آزمایش</h4><p>'+R.g+'</p><h4>مقادیر ورودی</h4>'+f(R.i).map(it).join('')+'<h4>مقادیر خروجی</h4>'+f(R.o).map(it).join('')+'<h4>محاسبات آزمایش</h4>'+f(R.c).map(function(q){return '<p dir="auto">'+q[1]+'</p>'}).join('')+'<h4>کاربرد آزمایش</h4><p>'+R.a+'</p>'+(R.w?'<h4>کاربرگ سطح '+fa(n,0)+'</h4>'+R.w.map(function(q){return '<p>'+q+'</p>'}).join(''):'')+(R.e?'<h4>آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی</h4>'+R.e.map(function(q){return '<p><b>'+q[0]+':</b> '+q[1]+'</p>'}).join(''):'')}
+function repHTML(R,n){var f=function(a){return a.filter(function(q){return n>=q[0]})},it=function(q){return '<div class="it"><span>'+q[1]+'</span><b>'+q[2]+'</b></div>'};return '<h4>شرح آزمایش</h4><p>'+R.d+'</p><h4>منطق و هدف آزمایش</h4><p>'+R.g+'</p><h4>مقادیر ورودی</h4>'+f(R.i).map(it).join('')+'<h4>مقادیر خروجی</h4>'+f(R.o).map(it).join('')+'<h4>محاسبات آزمایش</h4>'+f(R.c).map(function(q){return '<p dir="rtl">'+q[1]+'</p>'}).join('')+'<h4>کاربرد آزمایش</h4><p>'+R.a+'</p>'+(R.w?'<h4>کاربرگ سطح '+fa(n,0)+'</h4>'+R.w.map(function(q){return '<p>'+q+'</p>'}).join(''):'')+(R.e?'<h4>آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی</h4>'+R.e.map(function(q){return '<p><b>'+q[0]+':</b> '+q[1]+'</p>'}).join(''):'')}
 function repUpdate(){var l=labs.filter(function(k){return !$('lab-'+k).hidden})[0];if(!l)return;var h=repHTML(REP[l](),LVL[l]),b=$('rep-'+l).querySelector('.rb');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}
-function wrapL(x,t,mw){var ws=t.split(' '),ls=[],c='';ws.forEach(function(w){var s=c?c+' '+w:w;if(x.measureText(s).width>mw&&c){ls.push(c);c=w}else c=s});if(c)ls.push(c);return ls}
+function wrapL(x,t,mw){var ws=t.split(' '),ls=[],c='';ws.forEach(function(w){var s=c?c+' '+w:w;if(x.measureText(s).width>mw&&c){ls.push(c);c=w}else c=s});if(c)ls.push(c);var open=false;return ls.map(function(l){if(open)l='\u2066'+l;open=l.lastIndexOf('\u2066')>l.lastIndexOf('\u2069');return open?l+'\u2069':l})}
 function mkPg(){var c=document.createElement('canvas');c.width=1588;c.height=2246;var x=c.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,794,1123);x.direction='rtl';x.textAlign='right';return{c:c,x:x}}
 function jb(c){var s=atob(c.toDataURL('image/jpeg',0.85).split(',')[1]),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function buildPdf(pgs){var enc=new TextEncoder(),parts=[],off=0,xr=[],N=pgs.length;function add(b){if(typeof b==='string')b=enc.encode(b);parts.push(b);off+=b.length}
@@ -3263,6 +3274,10 @@ put('گزارش آزمایش: '+R.t,20,'bold','#16302b',30);put('سطح آموز
 var cv0=$(CVID[l]);if(cv0&&cv0.width){var s=Math.min(714/cv0.width,280/cv0.height),dw=cv0.width*s,dh=cv0.height*s;pg.x.fillStyle=css('--panel');pg.x.fillRect(397-dw/2-4,y,dw+8,dh+8);pg.x.drawImage(cv0,397-dw/2,y+4,dw,dh);y+=dh+24}
 sec('شرح آزمایش',[R.d]);sec('منطق و هدف آزمایش',[R.g]);sec('مقادیر ورودی',f(R.i).map(function(q){return q[1]+': '+q[2]}));sec('مقادیر خروجی',f(R.o).map(function(q){return q[1]+': '+q[2]}));sec('محاسبات آزمایش',f(R.c).map(function(q){return q[1]}));sec('کاربرد آزمایش',[R.a]);if(R.w)sec('کاربرگ سطح '+fa(n,0),R.w);if(R.e){y+=4;put('آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی',15,'bold','#0b7a6b',22);R.e.forEach(function(q){put(q[0],13,'bold','#16302b',20);put(q[1],13,'normal','#16302b',20)})}pgs.push(pg);return buildPdf(pgs)}
 [].forEach.call(document.querySelectorAll('.lab .ctl select'),function(e){if(!e.options.length||e.id.indexOf('lv-')===0)return;if(e.selectedIndex<0)e.selectedIndex=0;if(![].some.call(e.options,function(o){return o.value===String(DEF[e.id])}))DEF[e.id]=e.value});
+/* دکمه‌های اجرا، توقف و بازنشانی زیر نمودار */
+[].forEach.call(document.querySelectorAll('section.lab'),function(sec){var st=sec.querySelector('.stage');if(!st)return;
+ var row=[].filter.call(sec.querySelectorAll('.ctl .btns'),function(r){return r.style.display!=='none'&&r.querySelector('button.go')})[0];
+ if(row){row.style.margin='0';row.style.padding='6px 8px 8px';st.appendChild(row)}});
 var DL=null;try{claude.use('downloads').then(function(d){DL=d},function(){})}catch(e){}
 function dlPdf(l){var n=LVL[l],m=$('rep-'+l).querySelector('.rm'),blob,name='physics-'+l+'-level'+n+'.pdf';try{blob=makePdf(l,REP[l](),n)}catch(er){m.textContent='ساخت گزارش ممکن نشد.';return}
 if(DL){DL.save({filename:name,data:blob}).then(function(){m.textContent='گزارش ذخیره شد.'},function(er){m.textContent=er&&er.code==='declined'?'ذخیره لغو شد.':'ذخیرهٔ فایل ممکن نشد.'});return}
