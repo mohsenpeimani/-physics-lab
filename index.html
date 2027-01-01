@@ -3226,7 +3226,26 @@ $('catsel').innerHTML='<option value="all">همهٔ شاخه‌ها ('+fa(labs.l
 buildLab('all');
 $('catsel').addEventListener('change',function(){buildLab(this.value);if(this.value==='all')return;var f=$('labsel').options[0];if(f){$('labsel').value=f.value;$('tab-'+f.value).click()}});
 labs.forEach(function(l){var f0=REP[l];REP[l]=function(){var r=f0();r.e=EDU[l];return r}});
-function repHTML(R,n){var f=function(a){return a.filter(function(q){return n>=q[0]})},it=function(q){return '<div class="it"><span>'+q[1]+'</span><b>'+q[2]+'</b></div>'};return '<h4>شرح آزمایش</h4><p>'+R.d+'</p><h4>منطق و هدف آزمایش</h4><p>'+R.g+'</p><h4>مقادیر ورودی</h4>'+f(R.i).map(it).join('')+'<h4>مقادیر خروجی</h4>'+f(R.o).map(it).join('')+'<h4>محاسبات آزمایش</h4>'+f(R.c).map(function(q){return '<p dir="auto">'+q[1]+'</p>'}).join('')+'<h4>کاربرد آزمایش</h4><p>'+R.a+'</p>'+(R.e?'<h4>آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی</h4>'+R.e.map(function(q){return '<p><b>'+q[0]+':</b> '+q[1]+'</p>'}).join(''):'')}
+/* متن گزارش بر اساس سطح آموزشی */
+labs.forEach(function(l){var f0=REP[l];REP[l]=function(){return levelText(f0(),LVL[l])}});
+function levelText(R,n){
+ function names(a,max){var s=a.filter(function(q){return n>=q[0]}).map(function(q){return '«'+q[1]+'»'});return s.slice(0,max||3).join('، ')+(s.length>(max||3)?' و موارد دیگر':'')}
+ var vis=function(a){return a.filter(function(q){return n>=q[0]})},I=vis(R.i),O=vis(R.o);
+ var i1=I.length?'«'+I[0][1]+'»':'شرایط آزمایش',o1=O.length?'«'+O[0][1]+'»':'نتیجه',iN=names(R.i)||'شرایط آزمایش',oN=names(R.o)||'نتیجه';
+ var base=R.d,goal=R.g,app=R.a,E=R.e||[],blank=' ........';
+ R.d=base+' '+['در سطح مقدماتی فقط با پدیده آشنا می‌شوی: '+iN+' را تغییر بده و ببین '+oN+' چه می‌شود. به فرمول نیازی نیست.',
+  'در سطح پایه اندازه می‌گیری: برای مقدارهای مختلف '+iN+'، مقدار '+oN+' را ثبت و با هم مقایسه کن.',
+  'در سطح متوسط رابطه‌ها را تحلیل می‌کنی: پیش از تغییر '+iN+'، با فرمول‌ها نتیجه را پیش‌بینی کن و سپس '+oN+' را کنترل کن.',
+  'در سطح پیشرفته مانند یک پژوهشگر کار می‌کنی: فرضیه می‌سازی، ورودی‌ها ('+iN+') را کنترل‌شده تغییر می‌دهی و مرز اعتبار مدل را بررسی می‌کنی.'][n-1];
+ R.g=goal+' '+['معیار موفقیت: بتوانی با زبان خودت بگویی چه دیدی.','معیار موفقیت: جهت تغییر '+o1+' را با تغییر '+i1+' مشخص کنی.','معیار موفقیت: پیش‌بینی تو با عدد آزمایش سازگار باشد و دلیل اختلاف را بگویی.','معیار موفقیت: نتیجه را با شواهد عددی و ذکر فرض‌های مدل گزارش کنی.'][n-1];
+ R.a=['یک نمونهٔ آشنا: '+app,'کاربرد: '+app+' بیندیش که در این کاربرد، '+i1+' چه نقشی دارد.','کاربرد و طراحی: '+app+' برای رسیدن به مقدار دلخواه '+o1+'، ورودی‌ها را چگونه انتخاب می‌کنی؟','کاربرد و پروژه: '+app+' یک مسئلهٔ واقعی در این زمینه تعریف کن و بنویس این مدل کجای آن کافی نیست.'][n-1];
+ var pick=[[0],[0,1],[1,2],[0,1,2]][n-1];R.e=pick.map(function(j){return E[j]}).filter(Boolean);
+ R.w=[['۱. وقتی '+i1+' را زیاد کردی چه دیدی؟'+blank,'۲. یک نمونه از این پدیده در زندگی خودت بنویس.'+blank],
+  ['اندازه‌گیری ۱: '+i1+' ='+blank+' ، '+o1+' ='+blank,'اندازه‌گیری ۲: '+i1+' ='+blank+' ، '+o1+' ='+blank,'اندازه‌گیری ۳: '+i1+' ='+blank+' ، '+o1+' ='+blank,'نتیجه: با زیاد شدن '+i1+'، مقدار '+o1+blank],
+  ['۱. پیش‌بینی تو برای '+o1+' پیش از تغییر:'+blank,'۲. مقدار به‌دست‌آمده از آزمایش:'+blank,'۳. کدام ورودی بیشترین اثر را داشت؟ چرا؟'+blank,'۴. رابطهٔ به‌کاررفته را با کلمات توضیح بده.'+blank],
+  ['۱. فرضیه:'+blank,'۲. متغیر مستقل، وابسته و ثابت‌ها:'+blank,'۳. داده‌ها را در حداقل پنج حالت ثبت و نمودارشان را رسم کن.'+blank,'۴. دو فرض ساده‌کنندهٔ مدل و اثر آن‌ها:'+blank,'۵. پیشنهاد تو برای دقیق‌تر کردن آزمایش:'+blank]][n-1];
+ return R}
+function repHTML(R,n){var f=function(a){return a.filter(function(q){return n>=q[0]})},it=function(q){return '<div class="it"><span>'+q[1]+'</span><b>'+q[2]+'</b></div>'};return '<h4>شرح آزمایش</h4><p>'+R.d+'</p><h4>منطق و هدف آزمایش</h4><p>'+R.g+'</p><h4>مقادیر ورودی</h4>'+f(R.i).map(it).join('')+'<h4>مقادیر خروجی</h4>'+f(R.o).map(it).join('')+'<h4>محاسبات آزمایش</h4>'+f(R.c).map(function(q){return '<p dir="auto">'+q[1]+'</p>'}).join('')+'<h4>کاربرد آزمایش</h4><p>'+R.a+'</p>'+(R.w?'<h4>کاربرگ سطح '+fa(n,0)+'</h4>'+R.w.map(function(q){return '<p>'+q+'</p>'}).join(''):'')+(R.e?'<h4>آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی</h4>'+R.e.map(function(q){return '<p><b>'+q[0]+':</b> '+q[1]+'</p>'}).join(''):'')}
 function repUpdate(){var l=labs.filter(function(k){return !$('lab-'+k).hidden})[0];if(!l)return;var h=repHTML(REP[l](),LVL[l]),b=$('rep-'+l).querySelector('.rb');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}
 function wrapL(x,t,mw){var ws=t.split(' '),ls=[],c='';ws.forEach(function(w){var s=c?c+' '+w:w;if(x.measureText(s).width>mw&&c){ls.push(c);c=w}else c=s});if(c)ls.push(c);return ls}
 function mkPg(){var c=document.createElement('canvas');c.width=1588;c.height=2246;var x=c.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,794,1123);x.direction='rtl';x.textAlign='right';return{c:c,x:x}}
@@ -3242,7 +3261,8 @@ function sec(h,a){y+=6;put(h,15,'bold','#0b7a6b',22);a.forEach(function(t){put(t
 var f=function(a){return a.filter(function(q){return n>=q[0]})};
 put('گزارش آزمایش: '+R.t,20,'bold','#16302b',30);put('سطح آموزشی '+fa(n,0)+' — تاریخ '+new Date().toLocaleDateString('fa-IR'),12,'normal','#5d746e',22);
 var cv0=$(CVID[l]);if(cv0&&cv0.width){var s=Math.min(714/cv0.width,280/cv0.height),dw=cv0.width*s,dh=cv0.height*s;pg.x.fillStyle=css('--panel');pg.x.fillRect(397-dw/2-4,y,dw+8,dh+8);pg.x.drawImage(cv0,397-dw/2,y+4,dw,dh);y+=dh+24}
-sec('شرح آزمایش',[R.d]);sec('منطق و هدف آزمایش',[R.g]);sec('مقادیر ورودی',f(R.i).map(function(q){return q[1]+': '+q[2]}));sec('مقادیر خروجی',f(R.o).map(function(q){return q[1]+': '+q[2]}));sec('محاسبات آزمایش',f(R.c).map(function(q){return q[1]}));sec('کاربرد آزمایش',[R.a]);if(R.e){y+=4;put('آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی',15,'bold','#0b7a6b',22);R.e.forEach(function(q){put(q[0],13,'bold','#16302b',20);put(q[1],13,'normal','#16302b',20)})}pgs.push(pg);return buildPdf(pgs)}
+sec('شرح آزمایش',[R.d]);sec('منطق و هدف آزمایش',[R.g]);sec('مقادیر ورودی',f(R.i).map(function(q){return q[1]+': '+q[2]}));sec('مقادیر خروجی',f(R.o).map(function(q){return q[1]+': '+q[2]}));sec('محاسبات آزمایش',f(R.c).map(function(q){return q[1]}));sec('کاربرد آزمایش',[R.a]);if(R.w)sec('کاربرگ سطح '+fa(n,0),R.w);if(R.e){y+=4;put('آموزش عمیق: اثر این آزمایش در زندگی، صنعت و جهان هستی',15,'bold','#0b7a6b',22);R.e.forEach(function(q){put(q[0],13,'bold','#16302b',20);put(q[1],13,'normal','#16302b',20)})}pgs.push(pg);return buildPdf(pgs)}
+[].forEach.call(document.querySelectorAll('.lab .ctl select'),function(e){if(!e.options.length||e.id.indexOf('lv-')===0)return;if(e.selectedIndex<0)e.selectedIndex=0;if(![].some.call(e.options,function(o){return o.value===String(DEF[e.id])}))DEF[e.id]=e.value});
 var DL=null;try{claude.use('downloads').then(function(d){DL=d},function(){})}catch(e){}
 function dlPdf(l){var n=LVL[l],m=$('rep-'+l).querySelector('.rm'),blob,name='physics-'+l+'-level'+n+'.pdf';try{blob=makePdf(l,REP[l](),n)}catch(er){m.textContent='ساخت گزارش ممکن نشد.';return}
 if(DL){DL.save({filename:name,data:blob}).then(function(){m.textContent='گزارش ذخیره شد.'},function(er){m.textContent=er&&er.code==='declined'?'ذخیره لغو شد.':'ذخیرهٔ فایل ممکن نشد.'});return}
